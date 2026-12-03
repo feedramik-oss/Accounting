@@ -335,35 +335,77 @@ const managerNames = {
     'anna': 'Анна'
 };
 
-/* ========= ПЛАНЫ СОПРОВОЖДЕНИЯ (редактируются на сайте) ========= */
+/* ========= ПЛАНЫ И ДАННЫЕ СОПРОВОЖДЕНИЯ — SUPABASE ========= */
 const DEFAULT_SUPPORT_PLANS = { 'diana': 900000, 'anna': 150000 };
-function loadSupportPlans() {
-    try {
-        const saved = localStorage.getItem('supportPlans');
-        if (saved) return { ...DEFAULT_SUPPORT_PLANS, ...JSON.parse(saved) };
-    } catch(e) {}
-    return { ...DEFAULT_SUPPORT_PLANS };
+let supportStore = {};                          // кэш: { manager_key: {funnel, reports} }
+let supportPlans = { ...DEFAULT_SUPPORT_PLANS }; // кэш планов
+
+async function loadSupportDataFromSupabase() {
+    const { data, error } = await supabaseClient.from('support_data').select('*');
+    if (error) { console.warn('support_data load:', error.message); return; }
+    supportStore = {};
+    supportPlans = { ...DEFAULT_SUPPORT_PLANS };
+    (data || []).forEach(row => {
+        supportStore[row.manager_key] = row.data || { funnel: [], reports: [] };
+        if (row.plan != null) supportPlans[row.manager_key] = Number(row.plan);
+    });
+    Object.keys(managerNames).forEach(k => {
+        if (k === 'ramil') return;
+        if (!supportStore[k]) supportStore[k] = { funnel: [], reports: [] };
+        if (!(k in supportPlans)) supportPlans[k] = DEFAULT_SUPPORT_PLANS[k] || 0;
+    });
+    refreshSupportUI();
 }
-function saveSupportPlans(plans) {
-    try { localStorage.setItem('supportPlans', JSON.stringify(plans)); } catch(e) {}
-}
-function setSupportPlan(value) {
+
+function refreshSupportUI() {
     if (currentManager === 'ramil') return;
-    const plans = loadSupportPlans();
-    plans[currentManager] = Math.max(0, parseFloat(value) || 0);
-    saveSupportPlans(plans);
+    if (typeof populateSupportMonths === 'function') populateSupportMonths();
+    if (typeof updateSupportSalesPlan === 'function') updateSupportSalesPlan();
+}
+
+function getSupportData() {
+    if (!supportStore[currentManager]) supportStore[currentManager] = { funnel: [], reports: [] };
+    return supportStore[currentManager];
+}
+
+async function saveSupportStore() {
+    if (currentManager === 'ramil') return;
+    const payload = {
+        manager_key: currentManager,
+        data: supportStore[currentManager] || { funnel: [], reports: [] },
+        plan: supportPlans[currentManager] || 0,
+        updated_at: new Date().toISOString()
+    };
+    const { error } = await supabaseClient.from('support_data').upsert(payload, { onConflict: 'manager_key' });
+    if (error) console.error('saveSupportStore:', error.message);
+}
+
+function loadSupportPlans() { return supportPlans; }
+
+async function setSupportPlan(value) {
+    if (currentManager === 'ramil') return;
+    supportPlans[currentManager] = Math.max(0, parseFloat(value) || 0);
+    await saveSupportStore();
     updateSupportSalesPlan();
 }
 
-/* ========= ХРАНИЛИЩЕ ДАННЫХ СОПРОВОЖДЕНИЯ (localStorage) ========= */
-let supportStore = {};
-try { supportStore = JSON.parse(localStorage.getItem('supportStore') || '{}'); } catch(e) { supportStore = {}; }
-function getSupportData() {
-    const key = 'support_' + currentManager;
-    if (!supportStore[key]) supportStore[key] = { funnel: [], reports: [] };
-    return supportStore[key];
-}
-function saveSupportStore() { try { localStorage.setItem('supportStore', JSON.stringify(supportStore)); } catch(e) {} }
+/* ========= REALTIME ПОДПИСКА НА support_data ========= */
+supabaseClient.channel('support-data-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'support_data' }, (payload) => {
+        const row = payload.new || payload.old;
+        if (!row || !row.manager_key || payload.eventType === 'DELETE') return;
+
+        const sameData = JSON.stringify(row.data || {}) === JSON.stringify(supportStore[row.manager_key] || {});
+        const samePlan = Number(row.plan || 0) === Number(supportPlans[row.manager_key] || 0);
+
+        supportStore[row.manager_key] = row.data || { funnel: [], reports: [] };
+        if (row.plan != null) supportPlans[row.manager_key] = Number(row.plan);
+
+        // если это наше собственное изменение — не перерисовываем (иначе слетает фокус в input)
+        if (row.manager_key === currentManager && sameData && samePlan) return;
+        refreshSupportUI();
+    })
+    .subscribe();
 
 /* ========= СТАТУСЫ ========= */
 async function loadStatuses() {
@@ -501,8 +543,7 @@ function switchManager(manager) {
         document.getElementById('ramilCrmWrapper').style.display = 'none';
         document.getElementById('supportWrapper').style.display = 'block';
         document.getElementById('currentManagerTitle').textContent = `Сопровождение: ${managerNames[manager]}`;
-        populateSupportMonths();
-        updateSupportSalesPlan();
+            loadSupportDataFromSupabase();
     }
     updateMissedHoursDisplay();
 }
@@ -1248,6 +1289,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (dl) DIRECTIONS.forEach(d => { const o = document.createElement('option'); o.value = d; dl.appendChild(o); });
     await loadStatuses();
     renderWelcomeStatuses();
+    await loadSupportDataFromSupabase();
 });
 </script>
 </body>
