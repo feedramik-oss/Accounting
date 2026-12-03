@@ -282,8 +282,18 @@
         </table>
         <button class="add-btn" onclick="addFunnelRow()">＋ Новый клиент</button>
 
-        <div class="section-title" style="margin-top: 50px;">📝 Ежедневный отчет</div>
-        <table class="notion-table" id="reportTable">
+<div class="section-title" style="margin-top: 50px; display: flex; justify-content: space-between; align-items: center;">
+    <span>📝 Ежедневный отчет</span>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('importReportFile').click()">
+            <i class="bi bi-file-earmark-excel"></i> Импорт отчёта
+        </button>
+        <input type="file" id="importReportFile" accept=".xlsx, .xls" style="display: none;" onchange="importSupportReportsFromExcel(event)">
+        <button class="btn btn-outline-success btn-sm" onclick="exportSupportReportsToExcel()">
+            <i class="bi bi-download"></i> Экспорт отчёта
+        </button>
+    </div>
+</div>        <table class="notion-table" id="reportTable">
             <thead><tr><th style="width: 13%;">Дата</th><th style="width: 10%;">Звонки</th><th style="width: 10%;">Отпр. КП</th><th style="width: 10%;">Встречи</th><th style="width: 10%;">Счета (шт)</th><th style="width: 13%;">Счета (сумма)</th><th style="width: 18%;">Эфир</th><th style="width: 40px;"></th></tr></thead>
             <tbody id="reportBody"></tbody>
         </table>
@@ -1093,7 +1103,146 @@ async function importSupportData(event) {
     reader.readAsArrayBuffer(file);
     event.target.value = '';
 }
+/* ====================================================================
+   ИМПОРТ / ЭКСПОРТ ЕЖЕДНЕВНОГО ОТЧЁТА (поддержка Excel-шаблона)
+   ==================================================================== */
 
+function parseExcelDate(val) {
+    if (val === null || val === undefined || val === '') return '';
+    if (val instanceof Date) {
+        const y = val.getFullYear();
+        const m = String(val.getMonth() + 1).padStart(2, '0');
+        const d = String(val.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+    if (typeof val === 'number' && val > 0) {
+        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        return d.toISOString().slice(0, 10);
+    }
+    const s = String(val).trim();
+    const m1 = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m1) return `${m1[1]}-${m1[2]}-${m1[3]}`;
+    const m2 = s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);
+    if (m2) return `${m2[3]}-${m2[2].padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
+    return '';
+}
+
+function parseBroadcast(val) {
+    if (val === null || val === undefined || val === '') return '';
+    // Excel иногда хранит "0:30:08" как долю суток (0 < x < 1)
+    if (typeof val === 'number' && val > 0 && val < 1) {
+        const totalSec = Math.round(val * 86400);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    return String(val).trim();
+}
+
+function importSupportReportsFromExcel(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+            if (rows.length < 2) throw new Error('Файл пустой.');
+
+            const header = rows[0].map(h => String(h).trim().toLowerCase());
+            const idx = {
+                date: header.findIndex(h => h.includes('дата')),
+                calls: header.findIndex(h => h.includes('звон')),
+                kp: header.findIndex(h => h.includes('кп') || h.includes('отпр')),
+                meetings: header.findIndex(h => h.includes('встреч')),
+                invoices: header.findIndex(h => h.includes('счета') && (h.includes('шт') || h.includes('кол'))),
+                invoicesAmount: header.findIndex(h => h.includes('счета') && h.includes('сумм')),
+                broadcast: header.findIndex(h => h.includes('эфир'))
+            };
+            if (idx.date < 0) throw new Error('Не найден столбец "Дата".');
+
+            const data = getSupportData();
+            let added = 0, updated = 0, skipped = 0;
+
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i];
+                if (!row || (row[idx.date] === '' || row[idx.date] === null || row[idx.date] === undefined)) { skipped++; continue; }
+
+                const dateStr = parseExcelDate(row[idx.date]);
+                if (!dateStr) { skipped++; continue; }
+
+                const calls = idx.calls >= 0 ? parseInt(String(row[idx.calls]).replace(/[^\d-]/g, ''), 10) || 0 : 0;
+                const kp = idx.kp >= 0 ? parseInt(String(row[idx.kp]).replace(/[^\d-]/g, ''), 10) || 0 : 0;
+                const meetings = idx.meetings >= 0 ? parseInt(String(row[idx.meetings]).replace(/[^\d-]/g, ''), 10) || 0 : 0;
+                const invoices = idx.invoices >= 0 ? parseInt(String(row[idx.invoices]).replace(/[^\d-]/g, ''), 10) || 0 : 0;
+                const invoicesAmount = idx.invoicesAmount >= 0
+                    ? parseFloat(String(row[idx.invoicesAmount] || '').replace(/[^\d.,-]/g, '').replace(',', '.')) || 0
+                    : 0;
+                const broadcast = idx.broadcast >= 0 ? parseBroadcast(row[idx.broadcast]) : '';
+
+                const existing = data.reports.find(r => r.date === dateStr);
+                if (existing) {
+                    existing.calls = calls;
+                    existing.kp = kp;
+                    existing.meetings = meetings;
+                    existing.invoices = invoices;
+                    existing.invoicesAmount = invoicesAmount;
+                    existing.broadcast = broadcast;
+                    updated++;
+                } else {
+                    data.reports.push({
+                        id: generateId(),
+                        date: dateStr,
+                        calls, kp, meetings, invoices, invoicesAmount, broadcast
+                    });
+                    added++;
+                }
+            }
+
+            saveSupportStore();
+            renderSupportReports();
+            alert(`Импорт отчёта завершён.\nДобавлено: ${added}\nОбновлено: ${updated}\nПропущено строк: ${skipped}`);
+        } catch (err) {
+            alert('Ошибка импорта отчёта: ' + err.message);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+    event.target.value = '';
+}
+
+function exportSupportReportsToExcel() {
+    const data = getSupportData();
+    if (!data.reports.length) return alert('Нет отчётов для экспорта.');
+
+    const rows = data.reports
+        .slice()
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+        .map(r => ({
+            'Дата': r.date || '',
+            'Звонки': r.calls || 0,
+            'Отпр. КП': r.kp || 0,
+            'Встречи': r.meetings || 0,
+            'Счета (шт)': r.invoices || 0,
+            'Счета (сумма)': r.invoicesAmount || 0,
+            'Эфир': r.broadcast || ''
+        }));
+
+    const ws = XLSX.utils.json_to_sheet(rows, {
+        header: ['Дата', 'Звонки', 'Отпр. КП', 'Встречи', 'Счета (шт)', 'Счета (сумма)', 'Эфир']
+    });
+    ws['!cols'] = [
+        { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 10 },
+        { wch: 12 }, { wch: 14 }, { wch: 20 }
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Ежедневный отчет');
+
+    const mgr = managerNames[currentManager] || currentManager;
+    const stamp = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `Ежедневный_отчет_${mgr}_${stamp}.xlsx`);
+}
 document.addEventListener('DOMContentLoaded', async () => {
     const dl = document.getElementById('directionOptions');
     if (dl) DIRECTIONS.forEach(d => { const o = document.createElement('option'); o.value = d; dl.appendChild(o); });
