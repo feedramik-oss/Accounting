@@ -4,111 +4,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Отдел сопровождения + CRM Рамиля</title>
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
     <style>
-        /* =============== БАЗА / LAYOUT =============== */
         :root {
-            --bg-main: #ffffff;
-            --bg-sidebar: #f7f7f5;
-            --text-main: #37352f;
-            --text-muted: #787774;
-            --border-color: #e9e9e7;
-            --hover-bg: #efefef;
-            --blue-bg: #d3e5ef;
-            --blue-text: #183347;
-            --green-bg: #dbeddb;
-            --green-text: #1c3829;
-            --yellow-bg: #fdecc8;
-            --yellow-text: #402c1b;
-            --red-bg: #ffe2dd;
-            --red-text: #5d1715;
-            --purple-bg: #e8e0f9;
-            --purple-text: #4a2d7a;
-            --orange-bg: #ffe0b2;
-            --orange-text: #e65100;
-
-            /* Notion CRM */
-            --n-bg: #ffffff;
-            --n-bg-secondary: #f7f7f5;
-            --n-text: #37352f;
-            --n-text-light: #9b9a97;
-            --n-border: #e9e9e7;
-            --n-hover: #f1f1ef;
-            --n-blue: #2383e2;
-            --n-red: #e03e3e;
-            --n-green: #0f7b6c;
-            --n-shadow: 0 1px 2px rgba(15, 15, 15, 0.05);
+            --bg-main: #ffffff; --bg-sidebar: #f7f7f5; --text-main: #37352f; --text-muted: #787774;
+            --border-color: #e9e9e7; --hover-bg: #efefef;
+            --blue-bg: #d3e5ef; --blue-text: #183347; --green-bg: #dbeddb; --green-text: #1c3829;
+            --yellow-bg: #fdecc8; --yellow-text: #402c1b; --red-bg: #ffe2dd; --red-text: #5d1715;
+            --purple-bg: #e8e0f9; --purple-text: #4a2d7a; --orange-bg: #ffe0b2; --orange-text: #e65100;
+            --n-bg: #ffffff; --n-bg-secondary: #f7f7f5; --n-text: #37352f; --n-text-light: #9b9a97;
+            --n-border: #e9e9e7; --n-hover: #f1f1ef; --n-blue: #2383e2; --n-red: #e03e3e;
+            --n-green: #0f7b6c; --n-shadow: 0 1px 2px rgba(15, 15, 15, 0.05);
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-
         body { display: flex; height: 100vh; background-color: var(--n-bg-secondary); color: var(--n-text); font-size: 16px; overflow: hidden; -webkit-font-smoothing: antialiased; }
-
-        /* =============== ЭКРАН ПРИВЕТСТВИЯ =============== */
-        #welcomeScreen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
-            background: var(--n-bg-secondary); display: flex; justify-content: center; align-items: flex-start;
-            z-index: 10000; overflow-y: auto; padding: 40px 20px;
-        }
+        #welcomeScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: var(--n-bg-secondary); display: flex; justify-content: center; align-items: flex-start; z-index: 10000; overflow-y: auto; padding: 40px 20px; }
         .welcome-content { max-width: 1000px; width: 100%; }
         .welcome-title { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; color: var(--n-text); text-align: center; }
         .welcome-subtitle { font-size: 1.1rem; color: var(--n-text-light); margin-bottom: 40px; text-align: center; }
-        
         .manager-cards { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 50px; }
-        .manager-card {
-            background: var(--n-bg); border: 1px solid var(--n-border); border-radius: 12px;
-            padding: 30px; width: 220px; cursor: pointer; transition: all 0.2s;
-            box-shadow: var(--n-shadow); text-align: center; position: relative;
-        }
+        .manager-card { background: var(--n-bg); border: 1px solid var(--n-border); border-radius: 12px; padding: 30px; width: 220px; cursor: pointer; transition: all 0.2s; box-shadow: var(--n-shadow); text-align: center; position: relative; }
         .manager-card:hover { transform: translateY(-4px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); border-color: var(--n-blue); }
-        
-        .icon-box {
-            width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 20px;
-            display: flex; align-items: center; justify-content: center; font-size: 24px; color: white;
-        }
-        .bg-blue { background: #2383e2; }
-        .bg-green { background: #0f7b6c; }
-        .bg-purple { background: #6940a5; }
-        .bg-orange { background: #d9730d; }
-        
+        .icon-box { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; }
+        .bg-blue { background: #2383e2; } .bg-green { background: #0f7b6c; } .bg-purple { background: #6940a5; } .bg-orange { background: #d9730d; }
         .manager-card h3 { font-size: 1.2rem; margin-bottom: 5px; font-weight: 600; color: var(--n-text); }
         .manager-card p { font-size: 0.85rem; color: var(--n-text-light); margin: 0; }
-
-        /* Блок календаря статусов */
-        .status-board {
-            background: var(--n-bg); border: 1px solid var(--n-border); border-radius: 12px; padding: 20px;
-            box-shadow: var(--n-shadow);
-        }
+        .status-board { background: var(--n-bg); border: 1px solid var(--n-border); border-radius: 12px; padding: 20px; box-shadow: var(--n-shadow); }
         .status-board h4 { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; border-bottom: 1px solid var(--n-border); padding-bottom: 10px; }
-        
         .status-table { width: 100%; border-collapse: collapse; }
         .status-table th, .status-table td { text-align: center; padding: 6px; border: 1px solid var(--n-border); font-size: 0.9rem; vertical-align: middle; }
         .status-table th { background: var(--bg-sidebar); font-weight: 600; color: var(--n-text); position: sticky; top: 0; z-index: 10; }
         .status-table .date-col { text-align: center; font-weight: 500; white-space: nowrap; background: #fbfbfa; width: 100px; }
         .status-table .weekend-row .date-col { color: var(--n-red); }
-        
-        /* Стили для inline-выбора статуса в календаре */
-        .inline-status-select {
-            appearance: none;
-            border: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            text-align: center;
-            text-align-last: center;
-            width: 100%;
-            outline: none;
-            transition: opacity 0.2s;
-        }
-        .inline-status-select:hover {
-            opacity: 0.8;
-        }
+        .inline-status-select { appearance: none; border: none; font-size: 0.85rem; font-weight: 500; padding: 6px 12px; border-radius: 6px; cursor: pointer; text-align: center; text-align-last: center; width: 100%; outline: none; transition: opacity 0.2s; }
+        .inline-status-select:hover { opacity: 0.8; }
         .status-select-office { background: var(--green-bg); color: var(--green-text); }
         .status-select-vacation { background: var(--blue-bg); color: var(--blue-text); }
         .status-select-sick { background: var(--red-bg); color: var(--red-text); }
@@ -116,14 +47,8 @@
         .status-select-remote { background: var(--purple-bg); color: var(--purple-text); }
         .status-select-holiday { background: var(--orange-bg); color: var(--orange-text); }
         .status-select-none { background: transparent; color: var(--n-text-light); cursor: pointer; }
-
-        .comment-icon {
-            font-size: 1rem; color: var(--n-blue); cursor: pointer;
-            transition: color 0.2s;
-        }
+        .comment-icon { font-size: 1rem; color: var(--n-blue); cursor: pointer; transition: color 0.2s; }
         .comment-icon:hover { color: #1a6bc4; }
-
-        /* =============== SIDEBAR =============== */
         .sidebar { width: 250px; min-width: 250px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-color); padding: 20px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; color: var(--text-main); }
         .department-title { font-size: 15px; font-weight: 700; color: var(--text-main); padding: 0 10px; margin-bottom: 10px; }
         .home-btn { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 5px; color: var(--n-blue); cursor: pointer; font-weight: 500; margin-bottom: 15px; border: 1px solid var(--n-border); transition: background 0.1s; }
@@ -132,158 +57,98 @@
         .manager-btn { padding: 8px 10px; border-radius: 5px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--text-main); transition: background 0.1s; }
         .manager-btn:hover { background-color: var(--hover-bg); }
         .manager-btn.active { background-color: #e6e6e6; font-weight: 500; }
-
-        /* MAIN CONTENT */
         .main-content { flex: 1; overflow-y: auto; min-width: 0; position: relative; }
-
-        /* SUPPORT VIEW */
         #supportWrapper { padding: 40px 60px; font-size: 14px; color: var(--text-main); }
         .header-area { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
         .header-title { font-size: 28px; font-weight: 700; }
         .month-badge { background: var(--bg-sidebar); padding: 5px 10px; border-radius: 4px; color: var(--text-muted); font-weight: 500; font-size: 13px; }
         .section-title { font-size: 18px; font-weight: 600; margin-bottom: 15px; margin-top: 30px; }
-
         .notion-table { width: 100%; border-collapse: collapse; font-size: 14px; }
         .notion-table th, .notion-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
         .notion-table th:first-child, .notion-table td:first-child { border-left: 1px solid var(--border-color); }
         .notion-table th { color: var(--text-muted); font-weight: 500; font-size: 12px; background-color: #fbfbfa; }
         .notion-table tbody tr:hover { background-color: #fbfbfa; }
-        
         .notion-table input[type="text"], .notion-table input[type="number"], .notion-table input[type="date"], .notion-table select { width: 100%; border: none; background: transparent; color: var(--text-main); font-size: 14px; outline: none; padding: 4px; border-radius: 3px; }
         .notion-table input:focus, .notion-table select:focus { background: #fff; box-shadow: 0 0 0 1px #2383e2; }
-
         input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: #2383e2; }
         .totals-row td { background-color: #fbfbfa; font-weight: 600; }
-        .total-expected { color: var(--text-main); }
-        .total-actual { color: #0f7b6c; }
-
+        .total-expected { color: var(--text-main); } .total-actual { color: #0f7b6c; }
         .add-btn { margin-top: 10px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 8px 10px; display: flex; align-items: center; gap: 5px; font-size: 14px; border-radius: 4px; }
         .add-btn:hover { background-color: var(--hover-bg); color: var(--text-main); }
         .delete-btn { background: transparent; border: none; color: #ff7369; cursor: pointer; opacity: 0; transition: opacity 0.1s; }
         .notion-table tr:hover .delete-btn { opacity: 1; }
         .delete-btn:hover { color: #d44c3b; }
-
         select.status-select { appearance: none; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; cursor: pointer; display: inline-block; width: auto; min-width: 140px; }
-        .status-0 { background: var(--hover-bg); color: var(--text-main); }
-        .status-1 { background: var(--yellow-bg); color: var(--yellow-text); }
-        .status-2 { background: var(--blue-bg); color: var(--blue-text); }
-        .status-3 { background: var(--green-bg); color: var(--green-text); }
-        .status-4 { background: var(--red-bg); color: var(--red-text); }
-
-        /* NOTION CRM STYLE (РАМИЛЬ) */
+        .status-0 { background: var(--hover-bg); color: var(--text-main); } .status-1 { background: var(--yellow-bg); color: var(--yellow-text); }
+        .status-2 { background: var(--blue-bg); color: var(--blue-text); } .status-3 { background: var(--green-bg); color: var(--green-text); } .status-4 { background: var(--red-bg); color: var(--red-text); }
         #ramilCrmWrapper { font-size: 16px; color: var(--n-text); }
         #clientModal, #dropReasonModal, #importModal, #statusModal { font-size: 16px; }
-        #ramilCrmWrapper .page { display: none; }
-        #ramilCrmWrapper .page.active { display: block; }
-
+        #ramilCrmWrapper .page { display: none; } #ramilCrmWrapper .page.active { display: block; }
         .menu-card { transition: background 0.2s; cursor: pointer; border: 1px solid var(--n-border); border-radius: 8px; box-shadow: var(--n-shadow); background: var(--n-bg); }
         .menu-card:hover { background: var(--n-hover); transform: translateY(-2px); }
         .menu-card .card-body { padding: 1.5rem; }
         .stat-card { border-radius: 8px; background: var(--n-bg); border: 1px solid var(--n-border); box-shadow: var(--n-shadow); }
-        
         .kanban-board { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 20px; align-items: flex-start; }
         .kanban-column { min-width: 300px; border-radius: 8px; background: var(--n-bg-secondary); border: 1px solid var(--n-border); padding: 8px; flex: 1; min-height: 400px; transition: background 0.2s; }
         .kanban-column.drag-over { background: #e8f0fe; border-color: var(--n-blue); }
-        
         .column-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 600; color: var(--n-text); padding: 8px 4px; }
         .column-header .stage-title { font-size: 0.95rem; }
-        
         .card.client-card { border-radius: 6px; box-shadow: var(--n-shadow); border: 1px solid var(--n-border); cursor: grab; transition: box-shadow 0.2s, transform 0.2s; user-select: none; margin-bottom: 8px; background: var(--n-bg); position: relative; }
         .card.client-card:hover { box-shadow: 0 2px 4px rgba(15, 15, 15, 0.1); }
         .card.client-card.dragging { opacity: 0.5; transform: rotate(2deg); }
         .card-body { padding: 12px; padding-right: 36px; }
-        
         .select-checkbox { position: absolute; top: 12px; right: 12px; z-index: 5; width: 16px; height: 16px; cursor: pointer; accent-color: var(--n-text); }
-        .client-summary { font-size: 0.85rem; color: var(--n-text); }
-        .client-summary i { margin-right: 4px; color: var(--n-text-light); width: 16px; }
-        
+        .client-summary { font-size: 0.85rem; color: var(--n-text); } .client-summary i { margin-right: 4px; color: var(--n-text-light); width: 16px; }
         .amount-badge { background: #f1f1ef; color: var(--n-text); font-weight: 600; font-size: 0.8rem; padding: 2px 6px; border-radius: 4px; }
         .month-badge-n { background: #e8f0fe; color: #1a73e8; font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; }
         .drop-badge { background: #fde8e8; color: var(--n-red); font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; }
         .paid-badge { background: #e6f4ea; color: var(--n-green); font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
         .unpaid-badge { background: #f1f1ef; color: var(--n-text-light); font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
-
         .btn { border-radius: 4px; font-weight: 500; font-size: 0.85rem; }
-        .btn-primary { background: var(--n-blue); border-color: var(--n-blue); }
-        .btn-primary:hover { background: #1a6bc4; border-color: #1a6bc4; }
-        .btn-outline-primary { color: var(--n-text); border-color: var(--n-border); background: var(--n-bg); }
-        .btn-outline-primary:hover { background: var(--n-hover); color: var(--n-text); border-color: var(--n-border); }
-        .btn-outline-secondary { color: var(--n-text); border-color: var(--n-border); }
-        .btn-outline-secondary:hover { background: var(--n-hover); color: var(--n-text); }
-        .btn-outline-danger { color: var(--n-red); border-color: var(--n-border); }
-        .btn-outline-danger:hover { background: #fde8e8; border-color: #fde8e8; }
-
+        .btn-primary { background: var(--n-blue); border-color: var(--n-blue); } .btn-primary:hover { background: #1a6bc4; border-color: #1a6bc4; }
+        .btn-outline-primary { color: var(--n-text); border-color: var(--n-border); background: var(--n-bg); } .btn-outline-primary:hover { background: var(--n-hover); color: var(--n-text); border-color: var(--n-border); }
+        .btn-outline-secondary { color: var(--n-text); border-color: var(--n-border); } .btn-outline-secondary:hover { background: var(--n-hover); color: var(--n-text); }
+        .btn-outline-danger { color: var(--n-red); border-color: var(--n-border); } .btn-outline-danger:hover { background: #fde8e8; border-color: #fde8e8; }
         #ramilCrmWrapper .modal-content, .modal-content { border-radius: 8px; border: 1px solid var(--n-border); box-shadow: 0 8px 24px rgba(15, 15, 15, 0.1); }
         .modal-header { background: var(--n-bg); border-bottom: 1px solid var(--n-border); padding: 16px 20px; }
         .modal-header .modal-title { font-size: 1.1rem; font-weight: 600; }
         .modal-footer { border-top: 1px solid var(--n-border); padding: 12px 20px; }
         .form-control, .form-select { border-radius: 4px; border: 1px solid var(--n-border); font-size: 0.9rem; color: var(--n-text); }
         .form-control:focus, .form-select:focus { border-color: var(--n-blue); box-shadow: 0 0 0 2px rgba(35, 131, 226, 0.2); }
-
         .event-list, .comment-list { max-height: 350px; overflow-y: auto; border: 1px solid var(--n-border); border-radius: 6px; padding: 10px; background: var(--n-bg-secondary); }
         .event-item, .comment-item { background: var(--n-bg); border: 1px solid var(--n-border); border-radius: 4px; padding: 8px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
         .event-item .event-date, .comment-item .comment-date { font-weight: 600; color: var(--n-text); font-size: 0.85rem; }
-        
         .comment-group { border: 1px solid var(--n-border); border-radius: 6px; margin-bottom: 10px; background: var(--n-bg); overflow: hidden; }
         .comment-group-header { background: var(--n-bg-secondary); padding: 8px 12px; font-size: 0.85rem; font-weight: 600; color: var(--n-text); border-bottom: 1px solid var(--n-border); display: flex; justify-content: space-between; align-items: center; }
         .comment-group-body { padding: 10px; }
         .comment-task-badge { background: #e8f0fe; color: var(--n-blue); font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin-left: 6px; font-weight: 600; }
-
         .progress { background-color: var(--n-bg-secondary); border-radius: 4px; }
         .progress-bar { border-radius: 4px; transition: width 0.5s ease; }
-        
         #loadingIndicator { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: var(--n-blue); z-index: 9999; animation: loading 2s infinite linear; }
         @keyframes loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-
-        /* Стили для таблиц */
         .table-input { width: 100%; border: 1px solid transparent; background: transparent; padding: 6px; border-radius: 4px; outline: none; font-size: 13px; transition: border 0.2s, background 0.2s; }
         .table-input:focus { border-color: var(--n-blue); background: #fff; }
-        .notion-table td { padding: 4px 8px; }
-        .notion-table th { padding: 8px; white-space: nowrap; }
-
-        /* Цвета статусов для строк таблицы */
-        .row-status-no-interest { background-color: #ffe4e6 !important; } /* Розовый */
-        .row-status-in-progress { background-color: #dcfce7 !important; } /* Салатовый */
-        .row-status-search { background-color: #dbeafe !important; } /* Синий */
-        .row-status-catch { background-color: #fef08a !important; } /* Желтый */
-
-        /* Скролл для календаря */
+        .notion-table td { padding: 4px 8px; } .notion-table th { padding: 8px; white-space: nowrap; }
+        .row-status-no-interest { background-color: #ffe4e6 !important; } .row-status-in-progress { background-color: #dcfce7 !important; }
+        .row-status-search { background-color: #dbeafe !important; } .row-status-catch { background-color: #fef08a !important; }
         .calendar-container { max-height: 500px; overflow-y: auto; border: 1px solid var(--n-border); border-radius: 8px; }
-
-        /* Блок пропущенных часов */
-        .missed-hours-footer {
-            margin-top: 50px;
-            padding: 15px;
-            background: #fff;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            text-align: center;
-            font-size: 16px;
-            color: var(--text-main);
-            box-shadow: var(--n-shadow);
-        }
+        .missed-hours-footer { margin-top: 50px; padding: 15px; background: #fff; border: 1px solid var(--border-color); border-radius: 8px; text-align: center; font-size: 16px; color: var(--text-main); box-shadow: var(--n-shadow); }
+        .plan-edit-input { border: 1px solid var(--n-border); border-radius: 4px; padding: 4px 8px; font-weight: 600; font-size: 0.9rem; width: 140px; }
+        .plan-edit-input:focus { outline: none; border-color: var(--n-blue); box-shadow: 0 0 0 2px rgba(35, 131, 226, 0.2); }
     </style>
 </head>
 <body>
-
 <div id="loadingIndicator" style="display:none;"></div>
 
-<!-- ЭКРАН ПРИВЕТСТВИЯ -->
 <div id="welcomeScreen">
     <div class="welcome-content">
         <h1 class="welcome-title">Рабочее пространство</h1>
         <p class="welcome-subtitle">Выберите, в какой раздел вы хотите войти</p>
-        
         <div class="manager-cards">
             <div class="manager-card" onclick="enterSystem('ramil')">
                 <div class="icon-box bg-blue"><i class="bi bi-person-workspace"></i></div>
                 <h3>Рамиль</h3>
                 <p>CRM, воронки продаж, планы</p>
-            </div>
-            <div class="manager-card" onclick="enterSystem('svetlana')">
-                <div class="icon-box bg-green"><i class="bi bi-headset"></i></div>
-                <h3>Светлана</h3>
-                <p>Сопровождение, план 550к</p>
             </div>
             <div class="manager-card" onclick="enterSystem('diana')">
                 <div class="icon-box bg-purple"><i class="bi bi-headset"></i></div>
@@ -293,41 +158,29 @@
             <div class="manager-card" onclick="enterSystem('anna')">
                 <div class="icon-box bg-orange"><i class="bi bi-headset"></i></div>
                 <h3>Анна</h3>
-                <p>Сопровождение, план 50к</p>
+                <p>Сопровождение, план 150к</p>
             </div>
         </div>
-
-        <!-- КАЛЕНДАРЬ СТАТУСОВ -->
         <div class="status-board">
             <h4><i class="bi bi-calendar3"></i> График работы команды (с 1 ноября)</h4>
             <div class="calendar-container">
-                <table class="status-table" id="teamStatusCalendar">
-                    <!-- Таблица генерируется через JS -->
-                </table>
+                <table class="status-table" id="teamStatusCalendar"></table>
             </div>
         </div>
     </div>
 </div>
 
-<!-- SIDEBAR -->
 <div class="sidebar" style="display:none;">
-    <div class="home-btn" onclick="goHome()">
-        <i class="bi bi-arrow-left-circle"></i> На главный экран
-    </div>
+    <div class="home-btn" onclick="goHome()"><i class="bi bi-arrow-left-circle"></i> На главный экран</div>
     <div class="department-title">Отдел сопровождения</div>
     <div class="sidebar-title">Команда</div>
     <div class="manager-btn" id="btn-ramil" onclick="switchManager('ramil')">👤 Рамиль</div>
-    <div class="manager-btn" id="btn-svetlana" onclick="switchManager('svetlana')">👤 Светлана</div>
     <div class="manager-btn" id="btn-diana" onclick="switchManager('diana')">👤 Диана</div>
     <div class="manager-btn" id="btn-anna" onclick="switchManager('anna')">👤 Анна</div>
 </div>
 
-<!-- MAIN CONTENT -->
 <div class="main-content" id="mainContent" style="display:none;">
-
-    <!-- РАМИЛЬ: CRM-СИСТЕМА -->
     <div id="ramilCrmWrapper">
-        <!-- ГЛАВНОЕ МЕНЮ -->
         <div id="mainMenu" class="page active">
             <div class="container-fluid py-4 px-4">
                 <header class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -337,293 +190,83 @@
                         <button class="btn btn-outline-primary" onclick="exportToExcel()"><i class="bi bi-download"></i> Экспорт в Excel</button>
                     </div>
                 </header>
-
-                <!-- Блок: Финансовый план -->
                 <div class="stat-card p-4 mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="mb-0 fw-semibold text-muted d-flex align-items-center gap-2"><i class="bi bi-trophy"></i> Выполнение плана продаж</h5>
                         <select id="planMonthSelect" class="form-select form-select-sm w-auto fw-semibold" style="min-width: 160px;" onchange="updateSalesPlan()"></select>
                     </div>
                     <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-3">
-                        <div>
-                            <span class="h2 fw-bold text-primary mb-0" id="planPaid">0 ₽</span>
-                            <span class="text-muted fs-5">/ 750 000 ₽</span>
-                        </div>
-                        <div class="text-end">
-                            <span class="h3 fw-bold mb-0" id="planPercent">0%</span>
-                            <div class="text-muted small mt-1">Оплачено клиентов: <span class="fw-bold text-dark" id="planClientsCount">0</span></div>
-                        </div>
+                        <div><span class="h2 fw-bold text-primary mb-0" id="planPaid">0 ₽</span> <span class="text-muted fs-5">/ 750 000 ₽</span></div>
+                        <div class="text-end"><span class="h3 fw-bold mb-0" id="planPercent">0%</span><div class="text-muted small mt-1">Оплачено клиентов: <span class="fw-bold text-dark" id="planClientsCount">0</span></div></div>
                     </div>
-                    <div class="progress" style="height: 10px;">
-                        <div id="planProgressBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: var(--n-blue);"></div>
-                    </div>
+                    <div class="progress" style="height: 10px;"><div id="planProgressBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: var(--n-blue);"></div></div>
                 </div>
-
-                <!-- Блок: План по реализациям -->
                 <div class="stat-card p-4 mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="mb-0 fw-semibold text-muted d-flex align-items-center gap-2"><i class="bi bi-file-earmark-check"></i> План по реализациям (из 750 000 ₽)</h5>
                     </div>
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="text-secondary fw-semibold">Выписано:</span>
-                                <span class="fw-bold text-dark" id="issuedSum">0 ₽</span>
-                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-1"><span class="text-secondary fw-semibold">Выписано:</span><span class="fw-bold text-dark" id="issuedSum">0 ₽</span></div>
                             <div class="progress" style="height: 8px;"><div id="issuedBar" class="progress-bar bg-warning" style="width: 0%;"></div></div>
                             <div class="text-end small text-muted mt-1" id="issuedPercent">0%</div>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="text-success fw-semibold">Подписано:</span>
-                                <span class="fw-bold text-success" id="signedSum">0 ₽</span>
-                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-1"><span class="text-success fw-semibold">Подписано:</span><span class="fw-bold text-success" id="signedSum">0 ₽</span></div>
                             <div class="progress" style="height: 8px;"><div id="signedBar" class="progress-bar bg-success" style="width: 0%;"></div></div>
                             <div class="text-end small text-muted mt-1" id="signedPercent">0%</div>
                         </div>
                     </div>
                 </div>
-
                 <div class="row g-3 mb-4">
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card menu-card h-100" onclick="showPage('boardMain')">
-                            <div class="card-body d-flex flex-column h-100">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h5 class="card-title fw-semibold fs-6"><i class="bi bi-person text-secondary"></i> Текущие клиенты</h5>
-                                    <span class="badge bg-secondary rounded-pill" id="mainClientCount">0</span>
-                                </div>
-                                <p class="card-text text-muted small flex-grow-1">Все клиенты в работе (Канбан)</p>
-                                <div class="text-primary small fw-semibold mt-2">Перейти в воронку &rarr;</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card menu-card h-100" onclick="showPage('boardKey')">
-                            <div class="card-body d-flex flex-column h-100">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h5 class="card-title fw-semibold fs-6"><i class="bi bi-anchor text-secondary"></i> Pix оператор</h5>
-                                    <span class="badge bg-secondary rounded-pill" id="keyClientCount">0</span>
-                                </div>
-                                <p class="card-text text-muted small flex-grow-1">Клиенты с направлением Pix (Канбан)</p>
-                                <div class="text-primary small fw-semibold mt-2">Перейти в воронку &rarr;</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card menu-card h-100" onclick="showPage('boardTable')">
-                            <div class="card-body d-flex flex-column h-100">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h5 class="card-title fw-semibold fs-6"><i class="bi bi-file-earmark-text text-secondary"></i> Таблица (ИНН)</h5>
-                                    <span class="badge bg-secondary rounded-pill" id="tableClientCount">0</span>
-                                </div>
-                                <p class="card-text text-muted small flex-grow-1">Простая таблица для ручного ввода</p>
-                                <div class="text-primary small fw-semibold mt-2">Перейти в таблицу &rarr;</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card menu-card h-100" onclick="showPage('boardM1')">
-                            <div class="card-body d-flex flex-column h-100">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h5 class="card-title fw-semibold fs-6"><i class="bi bi-file-earmark-text text-secondary"></i> Отработка приказа М-1</h5>
-                                    <span class="badge bg-secondary rounded-pill" id="m1ClientCount">0</span>
-                                </div>
-                                <p class="card-text text-muted small flex-grow-1">Отдельная система по клиентам</p>
-                                <div class="text-primary small fw-semibold mt-2">Перейти в таблицу &rarr;</div>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="col-12 col-md-6 col-lg-4"><div class="card menu-card h-100" onclick="showPage('boardMain')"><div class="card-body d-flex flex-column h-100"><div class="d-flex justify-content-between align-items-start mb-2"><h5 class="card-title fw-semibold fs-6"><i class="bi bi-person text-secondary"></i> Текущие клиенты</h5><span class="badge bg-secondary rounded-pill" id="mainClientCount">0</span></div><p class="card-text text-muted small flex-grow-1">Все клиенты в работе (Канбан)</p><div class="text-primary small fw-semibold mt-2">Перейти в воронку &rarr;</div></div></div></div>
+                    <div class="col-12 col-md-6 col-lg-4"><div class="card menu-card h-100" onclick="showPage('boardKey')"><div class="card-body d-flex flex-column h-100"><div class="d-flex justify-content-between align-items-start mb-2"><h5 class="card-title fw-semibold fs-6"><i class="bi bi-anchor text-secondary"></i> Pix оператор</h5><span class="badge bg-secondary rounded-pill" id="keyClientCount">0</span></div><p class="card-text text-muted small flex-grow-1">Клиенты с направлением Pix (Канбан)</p><div class="text-primary small fw-semibold mt-2">Перейти в воронку &rarr;</div></div></div></div>
+                    <div class="col-12 col-md-6 col-lg-4"><div class="card menu-card h-100" onclick="showPage('boardTable')"><div class="card-body d-flex flex-column h-100"><div class="d-flex justify-content-between align-items-start mb-2"><h5 class="card-title fw-semibold fs-6"><i class="bi bi-file-earmark-text text-secondary"></i> Таблица (ИНН)</h5><span class="badge bg-secondary rounded-pill" id="tableClientCount">0</span></div><p class="card-text text-muted small flex-grow-1">Простая таблица для ручного ввода</p><div class="text-primary small fw-semibold mt-2">Перейти в таблицу &rarr;</div></div></div></div>
+                    <div class="col-12 col-md-6 col-lg-4"><div class="card menu-card h-100" onclick="showPage('boardM1')"><div class="card-body d-flex flex-column h-100"><div class="d-flex justify-content-between align-items-start mb-2"><h5 class="card-title fw-semibold fs-6"><i class="bi bi-file-earmark-text text-secondary"></i> Отработка приказа М-1</h5><span class="badge bg-secondary rounded-pill" id="m1ClientCount">0</span></div><p class="card-text text-muted small flex-grow-1">Отдельная система по клиентам</p><div class="text-primary small fw-semibold mt-2">Перейти в таблицу &rarr;</div></div></div></div>
                 </div>
-
                 <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <div class="stat-card p-3">
-                            <div class="text-muted small fw-semibold mb-1">Всего клиентов в работе</div>
-                            <div class="h3 mb-0 fw-bold" id="statClientsCount">0</div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="stat-card p-3">
-                            <div class="text-muted small fw-semibold mb-1">Общая ожидаемая сумма (без оплат)</div>
-                            <div class="h3 mb-0 fw-bold text-primary" id="statTotalAmount">0 ₽</div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="stat-card p-3">
-                            <div class="text-muted small fw-semibold mb-1">Ожидается от Pix операторов</div>
-                            <div class="h3 mb-0 fw-bold" id="statKeyTotalAmount">0 ₽</div>
-                        </div>
-                    </div>
+                    <div class="col-md-4"><div class="stat-card p-3"><div class="text-muted small fw-semibold mb-1">Всего клиентов в работе</div><div class="h3 mb-0 fw-bold" id="statClientsCount">0</div></div></div>
+                    <div class="col-md-4"><div class="stat-card p-3"><div class="text-muted small fw-semibold mb-1">Общая ожидаемая сумма (без оплат)</div><div class="h3 mb-0 fw-bold text-primary" id="statTotalAmount">0 ₽</div></div></div>
+                    <div class="col-md-4"><div class="stat-card p-3"><div class="text-muted small fw-semibold mb-1">Ожидается от Pix операторов</div><div class="h3 mb-0 fw-bold" id="statKeyTotalAmount">0 ₽</div></div></div>
                 </div>
-
-                <div class="row">
-                    <div class="col-12">
-                        <div class="stat-card p-4">
-                            <h6 class="text-muted mb-3 fw-semibold"><i class="bi bi-calendar-month"></i> Ожидание и Оплаты по месяцам</h6>
-                            <div id="funnelByMonth" class="d-flex flex-wrap gap-3"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ОБЩАЯ ВОРОНКА -->
-                <div class="row mt-5">
-                    <div class="col-12">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="fw-bold mb-0"><i class="bi bi-kanban"></i> Общая воронка</h4>
-                            <span class="text-muted small">Перетаскивайте карточки для смены стадии</span>
-                        </div>
-                        <div class="kanban-board" id="kanban-all"></div>
-                    </div>
-                </div>
-
-                <!-- Блок пропущенных часов -->
-                <div class="missed-hours-footer" id="missedHoursDisplay">
-                    <i class="bi bi-clock-history"></i> Пропущено часов в этом рабочем месяце: <span class="fw-bold text-danger" id="missedHoursValue">0</span> ч.
-                </div>
+                <div class="row"><div class="col-12"><div class="stat-card p-4"><h6 class="text-muted mb-3 fw-semibold"><i class="bi bi-calendar-month"></i> Ожидание и Оплаты по месяцам</h6><div id="funnelByMonth" class="d-flex flex-wrap gap-3"></div></div></div></div>
+                <div class="row mt-5"><div class="col-12"><div class="d-flex justify-content-between align-items-center mb-3"><h4 class="fw-bold mb-0"><i class="bi bi-kanban"></i> Общая воронка</h4><span class="text-muted small">Перетаскивайте карточки для смены стадии</span></div><div class="kanban-board" id="kanban-all"></div></div></div>
+                <div class="missed-hours-footer" id="missedHoursDisplay"><i class="bi bi-clock-history"></i> Пропущено часов в этом рабочем месяце: <span class="fw-bold text-danger" id="missedHoursValue">0</span> ч.</div>
             </div>
         </div>
-
-        <!-- КАНБАН ТЕКУЩИЕ КЛИЕНТЫ -->
-        <div id="boardMain" class="page">
-            <div class="container-fluid py-4 px-4">
-                <header class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <button class="btn btn-outline-secondary btn-sm" onclick="showPage('mainMenu')"><i class="bi bi-arrow-left"></i></button>
-                        <h2 class="h5 mb-0 fw-bold">Воронка: Текущие клиенты</h2>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <select id="monthFilterMain" class="form-select form-select-sm w-auto" style="min-width:150px;" onchange="renderBoard('main')"></select>
-                        <button class="btn btn-outline-primary btn-sm" onclick="openClientModal()"><i class="bi bi-plus-lg"></i> Клиент</button>
-                    </div>
-                </header>
-                <div class="kanban-board" id="kanban-main"></div>
-            </div>
-        </div>
-
-        <!-- КАНБАН PIX ОПЕРАТОР -->
-        <div id="boardKey" class="page">
-            <div class="container-fluid py-4 px-4">
-                <header class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <button class="btn btn-outline-secondary btn-sm" onclick="showPage('mainMenu')"><i class="bi bi-arrow-left"></i></button>
-                        <h2 class="h5 mb-0 fw-bold">Воронка: Клиенты Pix оператор</h2>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <select id="monthFilterKey" class="form-select form-select-sm w-auto" style="min-width:150px;" onchange="renderBoard('key')"></select>
-                        <button class="btn btn-outline-primary btn-sm" onclick="openClientModal()"><i class="bi bi-plus-lg"></i> Клиент</button>
-                    </div>
-                </header>
-                <div class="kanban-board" id="kanban-key"></div>
-            </div>
-        </div>
-
-        <!-- ПРОСТАЯ ТАБЛИЦА (ИНН) -->
-        <div id="boardTable" class="page">
-            <div class="container-fluid py-4 px-4">
-                <header class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <button class="btn btn-outline-secondary btn-sm" onclick="showPage('mainMenu')"><i class="bi bi-arrow-left"></i></button>
-                        <h2 class="h5 mb-0 fw-bold">Таблица клиентов (ИНН)</h2>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('tableExcelFileInput').click()"><i class="bi bi-file-earmark-excel"></i> Импорт из Excel</button>
-                        <input type="file" id="tableExcelFileInput" accept=".xlsx, .xls" style="display: none;" onchange="importTableFromExcel(event, 'table')">
-                        <button class="btn btn-outline-success btn-sm" onclick="exportTableToExcel('table')"><i class="bi bi-download"></i> Экспорт в Excel</button>
-                        <button class="btn btn-outline-danger btn-sm" onclick="deleteAllTableClients('table')"><i class="bi bi-trash"></i> Удалить всех</button>
-                        <button class="btn btn-primary btn-sm" onclick="addTableRow('table')"><i class="bi bi-plus-lg"></i> Добавить строку</button>
-                    </div>
-                </header>
-                <div class="stat-card p-3">
-                    <div class="table-responsive">
-                        <table class="notion-table" style="min-width: 1000px;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 20%;">Название клиента</th>
-                                    <th style="width: 12%;">ИНН</th>
-                                    <th style="width: 18%;">Контактное лицо</th>
-                                    <th style="width: 20%;">Комментарий</th>
-                                    <th style="width: 15%;">Статус</th>
-                                    <th style="width: 120px; text-align: center;">Действия</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ТАБЛИЦА (ОТРАБОТКА ПРИКАЗА М-1) -->
-        <div id="boardM1" class="page">
-            <div class="container-fluid py-4 px-4">
-                <header class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-3">
-                        <button class="btn btn-outline-secondary btn-sm" onclick="showPage('mainMenu')"><i class="bi bi-arrow-left"></i></button>
-                        <h2 class="h5 mb-0 fw-bold">Отработка приказа М-1</h2>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('m1ExcelFileInput').click()"><i class="bi bi-file-earmark-excel"></i> Импорт из Excel</button>
-                        <input type="file" id="m1ExcelFileInput" accept=".xlsx, .xls" style="display: none;" onchange="importTableFromExcel(event, 'm1')">
-                        <button class="btn btn-outline-success btn-sm" onclick="exportTableToExcel('m1')"><i class="bi bi-download"></i> Экспорт в Excel</button>
-                        <button class="btn btn-outline-danger btn-sm" onclick="deleteAllTableClients('m1')"><i class="bi bi-trash"></i> Удалить всех</button>
-                        <button class="btn btn-primary btn-sm" onclick="addTableRow('m1')"><i class="bi bi-plus-lg"></i> Добавить строку</button>
-                    </div>
-                </header>
-                <div class="stat-card p-3">
-                    <div class="table-responsive">
-                        <table class="notion-table" style="min-width: 1000px;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 20%;">Название клиента</th>
-                                    <th style="width: 12%;">ИНН</th>
-                                    <th style="width: 18%;">Контактное лицо</th>
-                                    <th style="width: 20%;">Комментарий</th>
-                                    <th style="width: 15%;">Статус</th>
-                                    <th style="width: 120px; text-align: center;">Действия</th>
-                                </tr>
-                            </thead>
-                            <tbody id="m1TableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+        <div id="boardMain" class="page"><div class="container-fluid py-4 px-4"><header class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2"><div class="d-flex align-items-center gap-3"><button class="btn btn-outline-secondary btn-sm" onclick="showPage('mainMenu')"><i class="bi bi-arrow-left"></i></button><h2 class="h5 mb-0 fw-bold">Воронка: Текущие клиенты</h2></div><div class="d-flex flex-wrap gap-2 align-items-center"><select id="monthFilterMain" class="form-select form-select-sm w-auto" style="min-width:150px;" onchange="renderBoard('main')"></select><button class="btn btn-outline-primary btn-sm" onclick="openClientModal()"><i class="bi bi-plus-lg"></i> Клиент</button></div></header><div class="kanban-board" id="kanban-main"></div></div></div>
+        <div id="boardKey" class="page"><div class="container-fluid py-4 px-4"><header class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2"><div class="d-flex align-items-center gap-3"><button class="btn btn-outline-secondary btn-sm" onclick="showPage('mainMenu')"><i class="bi bi-arrow-left"></i></button><h2 class="h5 mb-0 fw-bold">Воронка: Клиенты Pix оператор</h2></div><div class="d-flex flex-wrap gap-2 align-items-center"><select id="monthFilterKey" class="form-select form-select-sm w-auto" style="min-width:150px;" onchange="renderBoard('key')"></select><button class="btn btn-outline-primary btn-sm" onclick="openClientModal()"><i class="bi bi-plus-lg"></i> Клиент</button></div></header><div class="kanban-board" id="kanban-key"></div></div></div>
+        <div id="boardTable" class="page"><div class="container-fluid py-4 px-4"><header class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2"><div class="d-flex align-items-center gap-3"><button class="btn btn-outline-secondary btn-sm" onclick="showPage('mainMenu')"><i class="bi bi-arrow-left"></i></button><h2 class="h5 mb-0 fw-bold">Таблица клиентов (ИНН)</h2></div><div class="d-flex flex-wrap gap-2 align-items-center"><button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('tableExcelFileInput').click()"><i class="bi bi-file-earmark-excel"></i> Импорт из Excel</button><input type="file" id="tableExcelFileInput" accept=".xlsx, .xls" style="display: none;" onchange="importTableFromExcel(event, 'table')"><button class="btn btn-outline-success btn-sm" onclick="exportTableToExcel('table')"><i class="bi bi-download"></i> Экспорт в Excel</button><button class="btn btn-outline-danger btn-sm" onclick="deleteAllTableClients('table')"><i class="bi bi-trash"></i> Удалить всех</button><button class="btn btn-primary btn-sm" onclick="addTableRow('table')"><i class="bi bi-plus-lg"></i> Добавить строку</button></div></header><div class="stat-card p-3"><div class="table-responsive"><table class="notion-table" style="min-width: 1000px;"><thead><tr><th style="width: 20%;">Название клиента</th><th style="width: 12%;">ИНН</th><th style="width: 18%;">Контактное лицо</th><th style="width: 20%;">Комментарий</th><th style="width: 15%;">Статус</th><th style="width: 120px; text-align: center;">Действия</th></tr></thead><tbody id="tableBody"></tbody></table></div></div></div></div>
+        <div id="boardM1" class="page"><div class="container-fluid py-4 px-4"><header class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2"><div class="d-flex align-items-center gap-3"><button class="btn btn-outline-secondary btn-sm" onclick="showPage('mainMenu')"><i class="bi bi-arrow-left"></i></button><h2 class="h5 mb-0 fw-bold">Отработка приказа М-1</h2></div><div class="d-flex flex-wrap gap-2 align-items-center"><button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('m1ExcelFileInput').click()"><i class="bi bi-file-earmark-excel"></i> Импорт из Excel</button><input type="file" id="m1ExcelFileInput" accept=".xlsx, .xls" style="display: none;" onchange="importTableFromExcel(event, 'm1')"><button class="btn btn-outline-success btn-sm" onclick="exportTableToExcel('m1')"><i class="bi bi-download"></i> Экспорт в Excel</button><button class="btn btn-outline-danger btn-sm" onclick="deleteAllTableClients('m1')"><i class="bi bi-trash"></i> Удалить всех</button><button class="btn btn-primary btn-sm" onclick="addTableRow('m1')"><i class="bi bi-plus-lg"></i> Добавить строку</button></div></header><div class="stat-card p-3"><div class="table-responsive"><table class="notion-table" style="min-width: 1000px;"><thead><tr><th style="width: 20%;">Название клиента</th><th style="width: 12%;">ИНН</th><th style="width: 18%;">Контактное лицо</th><th style="width: 20%;">Комментарий</th><th style="width: 15%;">Статус</th><th style="width: 120px; text-align: center;">Действия</th></tr></thead><tbody id="m1TableBody"></tbody></table></div></div></div></div>
     </div>
 
-    <!-- ОТДЕЛ СОПРОВОЖДЕНИЯ -->
     <div id="supportWrapper" style="display:none;">
         <div class="header-area">
             <div class="header-title" id="currentManagerTitle">Отдел сопровождения</div>
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('importSupportFile').click()">
-                    <i class="bi bi-file-earmark-excel"></i> Импорт из Excel
-                </button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('importSupportFile').click()"><i class="bi bi-file-earmark-excel"></i> Импорт из Excel</button>
                 <input type="file" id="importSupportFile" accept=".xlsx, .xls" style="display: none;" onchange="importSupportData(event)">
                 <div class="month-badge" id="currentMonthBadge">Месяц</div>
             </div>
         </div>
 
         <div class="stat-card p-4 mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0 fw-semibold text-muted d-flex align-items-center gap-2">
-                    <i class="bi bi-trophy"></i> Выполнение плана
-                </h5>
-                <select id="supportPlanMonth" class="form-select form-select-sm w-auto fw-semibold" style="min-width: 160px;" onchange="updateSupportSalesPlan()"></select>
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="mb-0 fw-semibold text-muted d-flex align-items-center gap-2"><i class="bi bi-trophy"></i> Выполнение плана</h5>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="d-flex align-items-center gap-1">
+                        <label class="text-muted small mb-0">План:</label>
+                        <input type="number" id="supportPlanEditInput" class="plan-edit-input" min="0" step="1000" placeholder="0" title="Изменить план менеджера" onchange="setSupportPlan(this.value)">
+                        <span class="text-muted small">₽</span>
+                    </div>
+                    <select id="supportPlanMonth" class="form-select form-select-sm w-auto fw-semibold" style="min-width: 160px;" onchange="updateSupportSalesPlan()"></select>
+                </div>
             </div>
             <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-3">
-                <div>
-                    <span class="h2 fw-bold text-primary mb-0" id="supportActual">0 ₽</span>
-                    <span class="text-muted fs-5">/ <span id="supportPlan">0 ₽</span></span>
-                </div>
-                <div class="text-end">
-                    <span class="h3 fw-bold mb-0" id="supportPercent">0%</span>
-                    <div class="text-muted small mt-1">Ожидается: <span id="supportExpected" class="fw-bold text-dark">0 ₽</span></div>
-                </div>
+                <div><span class="h2 fw-bold text-primary mb-0" id="supportActual">0 ₽</span> <span class="text-muted fs-5">/ <span id="supportPlan">0 ₽</span></span></div>
+                <div class="text-end"><span class="h3 fw-bold mb-0" id="supportPercent">0%</span><div class="text-muted small mt-1">Ожидается: <span id="supportExpected" class="fw-bold text-dark">0 ₽</span></div></div>
             </div>
-            <div class="progress" style="height: 10px;">
-                <div id="supportProgressBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: var(--n-blue);"></div>
-            </div>
+            <div class="progress" style="height: 10px;"><div id="supportProgressBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: var(--n-blue);"></div></div>
         </div>
 
         <div class="stat-card p-4 mb-4">
@@ -633,253 +276,38 @@
 
         <div class="section-title">📊 Воронка продаж</div>
         <table class="notion-table" id="funnelTable">
-            <thead>
-                <tr>
-                    <th style="width: 30px;"></th>
-                    <th style="width: 20%;">Клиент</th>
-                    <th style="width: 15%;">Статус задачи</th>
-                    <th style="width: 12%;">Ожидаемая сумма</th>
-                    <th style="width: 8%; text-align: center;">Оплачено?</th>
-                    <th style="width: 15%;">Дата оплаты</th>
-                    <th style="width: 25%;">Услуга/товар</th>
-                    <th style="width: 40px;"></th>
-                </tr>
-            </thead>
+            <thead><tr><th style="width: 30px;"></th><th style="width: 20%;">Клиент</th><th style="width: 15%;">Статус задачи</th><th style="width: 12%;">Ожидаемая сумма</th><th style="width: 8%; text-align: center;">Оплачено?</th><th style="width: 15%;">Дата оплаты</th><th style="width: 25%;">Услуга/товар</th><th style="width: 40px;"></th></tr></thead>
             <tbody id="funnelBody"></tbody>
-            <tfoot>
-                <tr class="totals-row">
-                    <td colspan="3" style="text-align: right;">Итого:</td>
-                    <td class="total-expected" id="totalExpected">0 ₽</td>
-                    <td colspan="2"></td>
-                    <td class="total-actual" id="totalActual">Оплачено: 0 ₽</td>
-                    <td></td>
-                </tr>
-            </tfoot>
+            <tfoot><tr class="totals-row"><td colspan="3" style="text-align: right;">Итого:</td><td class="total-expected" id="totalExpected">0 ₽</td><td colspan="2"></td><td class="total-actual" id="totalActual">Оплачено: 0 ₽</td><td></td></tr></tfoot>
         </table>
         <button class="add-btn" onclick="addFunnelRow()">＋ Новый клиент</button>
 
         <div class="section-title" style="margin-top: 50px;">📝 Ежедневный отчет</div>
         <table class="notion-table" id="reportTable">
-            <thead>
-                <tr>
-                    <th style="width: 13%;">Дата</th>
-                    <th style="width: 10%;">Звонки</th>
-                    <th style="width: 10%;">Отпр. КП</th>
-                    <th style="width: 10%;">Встречи</th>
-                    <th style="width: 10%;">Счета (шт)</th>
-                    <th style="width: 13%;">Счета (сумма)</th>
-                    <th style="width: 18%;">Эфир</th>
-                    <th style="width: 40px;"></th>
-                </tr>
-            </thead>
+            <thead><tr><th style="width: 13%;">Дата</th><th style="width: 10%;">Звонки</th><th style="width: 10%;">Отпр. КП</th><th style="width: 10%;">Встречи</th><th style="width: 10%;">Счета (шт)</th><th style="width: 13%;">Счета (сумма)</th><th style="width: 18%;">Эфир</th><th style="width: 40px;"></th></tr></thead>
             <tbody id="reportBody"></tbody>
         </table>
         <button class="add-btn" onclick="addReportRow()">＋ Добавить отчет за день</button>
 
-        <!-- Блок пропущенных часов для отдела сопровождения -->
-        <div class="missed-hours-footer" id="missedHoursDisplaySupport">
-            <i class="bi bi-clock-history"></i> Пропущено часов в этом рабочем месяце: <span class="fw-bold text-danger" id="missedHoursValueSupport">0</span> ч.
-        </div>
+        <div class="missed-hours-footer" id="missedHoursDisplaySupport"><i class="bi bi-clock-history"></i> Пропущено часов в этом рабочем месяце: <span class="fw-bold text-danger" id="missedHoursValueSupport">0</span> ч.</div>
     </div>
 </div>
 
-<!-- МОДАЛКИ -->
-<div class="modal fade" id="clientModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="clientModalTitle">Добавить клиента</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="clientId">
-                <div class="mb-3">
-                    <label for="clientName" class="form-label fw-semibold text-muted small">Название клиента / компания</label>
-                    <input type="text" class="form-control" id="clientName" required>
-                </div>
-                <div class="mb-3">
-                    <label for="clientDirection" class="form-label fw-semibold text-muted small">Направление проработки</label>
-                    <input type="text" class="form-control" id="clientDirection" list="directionOptions" placeholder="Выберите или введите...">
-                    <datalist id="directionOptions"></datalist>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="clientAmount" class="form-label fw-semibold text-muted small">Ожидаемая сумма оплаты (₽)</label>
-                        <input type="number" class="form-control" id="clientAmount" min="0" step="1000">
-                    </div>
-                    <div class="col-md-6">
-                        <label for="clientExpectedMonth" class="form-label fw-semibold text-muted small">Ожидаемый месяц прихода денег</label>
-                        <input type="month" class="form-control" id="clientExpectedMonth">
-                    </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="clientBoardType" class="form-label fw-semibold text-muted small">Раздел (доска)</label>
-                        <select id="clientBoardType" class="form-select">
-                            <option value="auto">Автоматически (по направлению)</option>
-                            <option value="main">Текущие клиенты</option>
-                            <option value="key">Клиенты Pix оператор</option>
-                            <option value="table">Таблица клиентов (ИНН)</option>
-                            <option value="m1">Отработка приказа М-1</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="clientStage" class="form-label fw-semibold text-muted small">Стадия сделки</label>
-                        <select id="clientStage" class="form-select"></select>
-                    </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="clientContact" class="form-label fw-semibold text-muted small">Контактное лицо</label>
-                        <input type="text" class="form-control" id="clientContact" placeholder="Имя, телефон, email">
-                    </div>
-                    <div class="col-md-6" id="dropReasonBlock" style="display:none;">
-                        <label for="clientDropReason" class="form-label fw-semibold text-muted small">Причина отвала</label>
-                        <select id="clientDropReason" class="form-select">
-                            <option value="">— выберите —</option>
-                            <option value="Цена">Цена</option>
-                            <option value="Отсутствие интереса">Отсутствие интереса</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <label for="clientNotes" class="form-label fw-semibold text-muted small">Контекст общения с клиентом</label>
-                    <textarea class="form-control" id="clientNotes" rows="3" placeholder="История переговоров, договорённости..."></textarea>
-                </div>
-                <hr class="my-4 text-muted">
-                <h6 class="fw-bold mb-3 small text-muted text-uppercase"><i class="bi bi-calendar-event"></i> Задачи / План общения</h6>
-                <div class="d-flex gap-2 mb-3">
-                    <input type="datetime-local" id="eventDateTime" class="form-control form-control-sm" style="max-width: 220px;">
-                    <input type="text" id="eventDescription" class="form-control form-control-sm" placeholder="Что планируется?">
-                    <button class="btn btn-outline-primary btn-sm" onclick="addEventFromModal()"><i class="bi bi-plus-lg"></i> Добавить</button>
-                </div>
-                <div id="eventListContainer" class="event-list mb-4"></div>
-                <h6 class="fw-bold mb-3 small text-muted text-uppercase"><i class="bi bi-chat-left-text"></i> Комментарии к задачам</h6>
-                <div class="d-flex gap-2 mb-3 flex-wrap">
-                    <select id="commentTaskSelect" class="form-select form-select-sm" style="max-width: 220px;">
-                        <option value="">Общий комментарий</option>
-                    </select>
-                    <input type="text" id="commentText" class="form-control form-control-sm" style="flex:1;min-width:150px;" placeholder="Написать...">
-                    <button class="btn btn-outline-primary btn-sm" onclick="addCommentFromModal()"><i class="bi bi-plus-lg"></i> Добавить</button>
-                </div>
-                <div id="commentListContainer" class="comment-list"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-danger me-auto" id="deleteClientBtn" onclick="deleteClient()" style="display:none;">
-                    <i class="bi bi-trash"></i> Удалить
-                </button>
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
-                <button type="button" class="btn btn-primary" onclick="saveClient()">Сохранить</button>
-            </div>
-        </div>
-    </div>
-</div>
+<div class="modal fade" id="clientModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="clientModalTitle">Добавить клиента</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="clientId"><div class="mb-3"><label for="clientName" class="form-label fw-semibold text-muted small">Название клиента / компания</label><input type="text" class="form-control" id="clientName" required></div><div class="mb-3"><label for="clientDirection" class="form-label fw-semibold text-muted small">Направление проработки</label><input type="text" class="form-control" id="clientDirection" list="directionOptions" placeholder="Выберите или введите..."><datalist id="directionOptions"></datalist></div><div class="row mb-3"><div class="col-md-6"><label for="clientAmount" class="form-label fw-semibold text-muted small">Ожидаемая сумма оплаты (₽)</label><input type="number" class="form-control" id="clientAmount" min="0" step="1000"></div><div class="col-md-6"><label for="clientExpectedMonth" class="form-label fw-semibold text-muted small">Ожидаемый месяц прихода денег</label><input type="month" class="form-control" id="clientExpectedMonth"></div></div><div class="row mb-3"><div class="col-md-6"><label for="clientBoardType" class="form-label fw-semibold text-muted small">Раздел (доска)</label><select id="clientBoardType" class="form-select"><option value="auto">Автоматически (по направлению)</option><option value="main">Текущие клиенты</option><option value="key">Клиенты Pix оператор</option><option value="table">Таблица клиентов (ИНН)</option><option value="m1">Отработка приказа М-1</option></select></div><div class="col-md-6"><label for="clientStage" class="form-label fw-semibold text-muted small">Стадия сделки</label><select id="clientStage" class="form-select"></select></div></div><div class="row mb-3"><div class="col-md-6"><label for="clientContact" class="form-label fw-semibold text-muted small">Контактное лицо</label><input type="text" class="form-control" id="clientContact" placeholder="Имя, телефон, email"></div><div class="col-md-6" id="dropReasonBlock" style="display:none;"><label for="clientDropReason" class="form-label fw-semibold text-muted small">Причина отвала</label><select id="clientDropReason" class="form-select"><option value="">— выберите —</option><option value="Цена">Цена</option><option value="Отсутствие интереса">Отсутствие интереса</option></select></div></div><div class="mb-4"><label for="clientNotes" class="form-label fw-semibold text-muted small">Контекст общения с клиентом</label><textarea class="form-control" id="clientNotes" rows="3" placeholder="История переговоров, договорённости..."></textarea></div><hr class="my-4 text-muted"><h6 class="fw-bold mb-3 small text-muted text-uppercase"><i class="bi bi-calendar-event"></i> Задачи / План общения</h6><div class="d-flex gap-2 mb-3"><input type="datetime-local" id="eventDateTime" class="form-control form-control-sm" style="max-width: 220px;"><input type="text" id="eventDescription" class="form-control form-control-sm" placeholder="Что планируется?"><button class="btn btn-outline-primary btn-sm" onclick="addEventFromModal()"><i class="bi bi-plus-lg"></i> Добавить</button></div><div id="eventListContainer" class="event-list mb-4"></div><h6 class="fw-bold mb-3 small text-muted text-uppercase"><i class="bi bi-chat-left-text"></i> Комментарии к задачам</h6><div class="d-flex gap-2 mb-3 flex-wrap"><select id="commentTaskSelect" class="form-select form-select-sm" style="max-width: 220px;"><option value="">Общий комментарий</option></select><input type="text" id="commentText" class="form-control form-control-sm" style="flex:1;min-width:150px;" placeholder="Написать..."><button class="btn btn-outline-primary btn-sm" onclick="addCommentFromModal()"><i class="bi bi-plus-lg"></i> Добавить</button></div><div id="commentListContainer" class="comment-list"></div></div><div class="modal-footer"><button type="button" class="btn btn-outline-danger me-auto" id="deleteClientBtn" onclick="deleteClient()" style="display:none;"><i class="bi bi-trash"></i> Удалить</button><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button><button type="button" class="btn btn-primary" onclick="saveClient()">Сохранить</button></div></div></div></div>
 
-<!-- МОДАЛКА СТАТУСА (ДЛЯ КОММЕНТАРИЕВ) -->
-<div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-chat-left-text"></i> Комментарий</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="statusManagerKey">
-                <input type="hidden" id="statusDate">
-                
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-muted small">Сотрудник</label>
-                    <input type="text" id="statusManagerName" class="form-control" readonly style="background-color: var(--bg-sidebar);">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-muted small">Дата</label>
-                    <input type="text" id="statusDateDisplay" class="form-control" readonly style="background-color: var(--bg-sidebar);">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-muted small">Комментарий</label>
-                    <input type="text" id="statusComment" class="form-control form-control-sm" placeholder="Детали (по желанию)">
-                </div>
+<div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-sm"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-chat-left-text"></i> Комментарий</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="statusManagerKey"><input type="hidden" id="statusDate"><div class="mb-3"><label class="form-label fw-bold text-muted small">Сотрудник</label><input type="text" id="statusManagerName" class="form-control" readonly style="background-color: var(--bg-sidebar);"></div><div class="mb-3"><label class="form-label fw-bold text-muted small">Дата</label><input type="text" id="statusDateDisplay" class="form-control" readonly style="background-color: var(--bg-sidebar);"></div><div class="mb-3"><label class="form-label fw-bold text-muted small">Комментарий</label><input type="text" id="statusComment" class="form-control form-control-sm" placeholder="Детали (по желанию)"></div></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Отмена</button><button type="button" class="btn btn-primary btn-sm" onclick="saveStatusComment()">Сохранить</button></div></div></div></div>
 
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Отмена</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="saveStatusComment()">Сохранить</button>
-            </div>
-        </div>
-    </div>
-</div>
+<div class="modal fade" id="dropReasonModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-sm"><div class="modal-content"><div class="modal-header border-0 pb-0"><h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle"></i> Причина отвала</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="form-check mb-2"><input class="form-check-input" type="radio" name="dropReasonRadio" id="dropReasonPrice" value="Цена"><label class="form-check-label" for="dropReasonPrice">Цена</label></div><div class="form-check"><input class="form-check-input" type="radio" name="dropReasonRadio" id="dropReasonNoInterest" value="Отсутствие интереса"><label class="form-check-label" for="dropReasonNoInterest">Отсутствие интереса</label></div></div><div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" onclick="cancelDropMove()">Отмена</button><button type="button" class="btn btn-danger btn-sm" onclick="confirmDropMove()">Подтвердить</button></div></div></div></div>
 
-<!-- ОСТАЛЬНЫЕ МОДАЛКИ -->
-<div class="modal fade" id="dropReasonModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle"></i> Причина отвала</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="radio" name="dropReasonRadio" id="dropReasonPrice" value="Цена">
-                    <label class="form-check-label" for="dropReasonPrice">Цена</label>
-                </div>
-                <div class="form-check">
-                    <input class="form-check-input" type="radio" name="dropReasonRadio" id="dropReasonNoInterest" value="Отсутствие интереса">
-                    <label class="form-check-label" for="dropReasonNoInterest">Отсутствие интереса</label>
-                </div>
-            </div>
-            <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" onclick="cancelDropMove()">Отмена</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDropMove()">Подтвердить</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-file-earmark-excel"></i> Импорт из Excel</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">Выберите файл .xlsx или .xls</label>
-                    <input type="file" id="excelFileInput" class="form-control" accept=".xlsx,.xls">
-                </div>
-                <div class="card mb-3 shadow-none border">
-                    <div class="card-body">
-                        <h6 class="fw-bold mb-2">Стандартный импорт</h6>
-                        <div class="alert alert-light border text-muted small mb-3">
-                            Столбцы: <b>Название</b> | <b>Направление</b> | <b>Сумма</b> | <b>Месяц</b> | <b>Контакт</b> | <b>Стадия</b> | <b>Заметки</b>
-                        </div>
-                        <button class="btn btn-primary btn-sm" onclick="importFromExcel()">Загрузить</button>
-                    </div>
-                </div>
-                <div id="importResult" class="mt-3"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Закрыть</button>
-            </div>
-        </div>
-    </div>
-</div>
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-file-earmark-excel"></i> Импорт из Excel</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-4"><label class="form-label fw-semibold">Выберите файл .xlsx или .xls</label><input type="file" id="excelFileInput" class="form-control" accept=".xlsx,.xls"></div><div class="card mb-3 shadow-none border"><div class="card-body"><h6 class="fw-bold mb-2">Стандартный импорт</h6><div class="alert alert-light border text-muted small mb-3">Столбцы: <b>Название</b> | <b>Направление</b> | <b>Сумма</b> | <b>Месяц</b> | <b>Контакт</b> | <b>Стадия</b> | <b>Заметки</b></div><button class="btn btn-primary btn-sm" onclick="importFromExcel()">Загрузить</button></div></div><div id="importResult" class="mt-3"></div></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Закрыть</button></div></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-/* ====================================================================
-   НАСТРОЙКА SUPABASE
-   ==================================================================== */
-const SUPABASE_URL = 'https://zzgfdnlinqueienhpdcz.supabase.co'; 
+const SUPABASE_URL = 'https://zzgfdnlinqueienhpdcz.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6Z2ZkbmxpbnF1ZWllbmhwZGN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzkyODAsImV4cCI6MjEwODgxNTI4MH0.YVnNuv5wRUwTS8_i6IExrLekP-Oxs-XgqgvUmVXFVLM';
-
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* ====================================================================
-   ПЕРЕМЕННЫЕ И КОНСТАНТЫ
-   ==================================================================== */
 const STAGES_MAIN = ['Оценка', 'Согласование оплаты', 'Оплачено (в работе)', 'Выпущена реализация', 'Реализация подписана', 'Отвал'];
 const STAGES_KEY = ['В процессе привлечения', 'Направлено приглашение', 'Регистрация', 'Были на интенсиве', 'Встреча лично', 'КП', 'Договор', 'Оплата', 'Внедрение', 'Проработан', 'Отвал'];
 const MONTH_NAMES = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -889,218 +317,146 @@ const DIRECTIONS = ['БП', 'Битрикс24', 'Отраслевой рег у�
 let clients = [];
 let pendingDropMove = null;
 let currentManager = 'ramil';
-let statusesData = []; 
+let statusesData = [];
 
-/* ====================================================================
-   СИСТЕМА СТАТУСОВ И ЧАСОВ
-   ==================================================================== */
 const managerNames = {
     'ramil': 'Рамиль',
-    'svetlana': 'Светлана',
     'diana': 'Диана',
     'anna': 'Анна'
 };
 
+/* ========= ПЛАНЫ СОПРОВОЖДЕНИЯ (редактируются на сайте) ========= */
+const DEFAULT_SUPPORT_PLANS = { 'diana': 900000, 'anna': 150000 };
+function loadSupportPlans() {
+    try {
+        const saved = localStorage.getItem('supportPlans');
+        if (saved) return { ...DEFAULT_SUPPORT_PLANS, ...JSON.parse(saved) };
+    } catch(e) {}
+    return { ...DEFAULT_SUPPORT_PLANS };
+}
+function saveSupportPlans(plans) {
+    try { localStorage.setItem('supportPlans', JSON.stringify(plans)); } catch(e) {}
+}
+function setSupportPlan(value) {
+    if (currentManager === 'ramil') return;
+    const plans = loadSupportPlans();
+    plans[currentManager] = Math.max(0, parseFloat(value) || 0);
+    saveSupportPlans(plans);
+    updateSupportSalesPlan();
+}
+
+/* ========= ХРАНИЛИЩЕ ДАННЫХ СОПРОВОЖДЕНИЯ (localStorage) ========= */
+let supportStore = {};
+try { supportStore = JSON.parse(localStorage.getItem('supportStore') || '{}'); } catch(e) { supportStore = {}; }
+function getSupportData() {
+    const key = 'support_' + currentManager;
+    if (!supportStore[key]) supportStore[key] = { funnel: [], reports: [] };
+    return supportStore[key];
+}
+function saveSupportStore() { try { localStorage.setItem('supportStore', JSON.stringify(supportStore)); } catch(e) {} }
+
+/* ========= СТАТУСЫ ========= */
 async function loadStatuses() {
     const { data, error } = await supabaseClient.from('manager_statuses').select('*');
-    if (!error && data) {
-        statusesData = data;
-    } else {
-        console.warn('Таблица manager_statuses еще не создана или пуста.');
-        statusesData = [];
-    }
+    statusesData = (!error && data) ? data : [];
     updateMissedHoursDisplay();
 }
-
 function updateMissedHoursDisplay() {
     const now = new Date();
-    const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; // YYYY-MM
-    
+    const cur = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     let missed = 0;
     if (statusesData) {
-        const managerStatuses = statusesData.filter(s => s.manager_key === currentManager && s.date.startsWith(currentMonthStr));
-        missed = managerStatuses.reduce((sum, s) => sum + (Number(s.missed_hours) || 0), 0);
+        missed = statusesData.filter(s => s.manager_key === currentManager && s.date.startsWith(cur))
+            .reduce((sum, s) => sum + (Number(s.missed_hours) || 0), 0);
     }
-
-    if (currentManager === 'ramil') {
-        const el = document.getElementById('missedHoursValue');
-        if (el) el.textContent = missed;
-    } else {
-        const el = document.getElementById('missedHoursValueSupport');
-        if (el) el.textContent = missed;
-    }
+    const el = currentManager === 'ramil' ? document.getElementById('missedHoursValue') : document.getElementById('missedHoursValueSupport');
+    if (el) el.textContent = missed;
 }
-
-// Инлайн обновление статуса
 async function updateStatusInline(managerKey, dateStr, newStatus) {
-    const existing = statusesData.find(s => s.manager_key === managerKey && s.date === dateStr);
-    const missed = existing ? existing.missed_hours : 0;
-    const comment = existing ? existing.comment : '';
-
+    const ex = statusesData.find(s => s.manager_key === managerKey && s.date === dateStr);
     const { error } = await supabaseClient.from('manager_statuses').upsert({
-        manager_key: managerKey,
-        date: dateStr,
-        status_type: newStatus,
-        comment: comment,
-        missed_hours: missed
+        manager_key: managerKey, date: dateStr, status_type: newStatus,
+        comment: ex ? ex.comment : '', missed_hours: ex ? ex.missed_hours : 0
     }, { onConflict: 'manager_key,date' });
-
-    if (error) {
-        alert('Ошибка сохранения: ' + error.message);
-    } else {
-        await loadStatuses();
-        renderWelcomeStatuses();
-    }
+    if (error) alert('Ошибка сохранения: ' + error.message);
+    else { await loadStatuses(); renderWelcomeStatuses(); }
 }
-
-// Инлайн обновление пропущенных часов
 async function updateMissedHoursInline(managerKey, dateStr, hours) {
     const missed = parseFloat(hours) || 0;
-    const existing = statusesData.find(s => s.manager_key === managerKey && s.date === dateStr);
-    
-    let statusType = existing ? existing.status_type : '';
-    if (!statusType) {
-        const dateObj = new Date(dateStr);
-        const dayOfWeek = dateObj.getDay();
-        if (dayOfWeek >= 1 && dayOfWeek <= 5) statusType = 'В офисе';
-    }
-    
-    const comment = existing ? existing.comment : '';
-
+    const ex = statusesData.find(s => s.manager_key === managerKey && s.date === dateStr);
+    let st = ex ? ex.status_type : '';
+    if (!st) { const dow = new Date(dateStr).getDay(); if (dow >= 1 && dow <= 5) st = 'В офисе'; }
     const { error } = await supabaseClient.from('manager_statuses').upsert({
-        manager_key: managerKey,
-        date: dateStr,
-        status_type: statusType,
-        comment: comment,
-        missed_hours: missed
+        manager_key: managerKey, date: dateStr, status_type: st,
+        comment: ex ? ex.comment : '', missed_hours: missed
     }, { onConflict: 'manager_key,date' });
-
-    if (error) {
-        alert('Ошибка сохранения: ' + error.message);
-    } else {
-        await loadStatuses();
-        renderWelcomeStatuses();
-    }
+    if (error) alert('Ошибка сохранения: ' + error.message);
+    else { await loadStatuses(); renderWelcomeStatuses(); }
 }
-
 function openStatusModal(managerKey, dateStr) {
     document.getElementById('statusManagerKey').value = managerKey;
     document.getElementById('statusManagerName').value = managerNames[managerKey] || managerKey;
     document.getElementById('statusDate').value = dateStr;
-    
-    const dateObj = new Date(dateStr);
-    document.getElementById('statusDateDisplay').value = dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-
-    const existing = statusesData.find(s => s.manager_key === managerKey && s.date === dateStr);
-    
-    if (existing) {
-        document.getElementById('statusComment').value = existing.comment || '';
-    } else {
-        document.getElementById('statusComment').value = '';
-    }
-    
+    document.getElementById('statusDateDisplay').value = new Date(dateStr).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const ex = statusesData.find(s => s.manager_key === managerKey && s.date === dateStr);
+    document.getElementById('statusComment').value = ex ? (ex.comment || '') : '';
     bootstrap.Modal.getOrCreateInstance(document.getElementById('statusModal')).show();
 }
-
 async function saveStatusComment() {
     const managerKey = document.getElementById('statusManagerKey').value;
     const dateStr = document.getElementById('statusDate').value;
     const comment = document.getElementById('statusComment').value;
-    
-    const existing = statusesData.find(s => s.manager_key === managerKey && s.date === dateStr);
-    let statusType = existing ? existing.status_type : '';
-    if (!statusType) {
-        const dateObj = new Date(dateStr);
-        const dayOfWeek = dateObj.getDay();
-        if (dayOfWeek >= 1 && dayOfWeek <= 5) statusType = 'В офисе';
-    }
-    const missedHours = existing ? existing.missed_hours : 0;
-
+    const ex = statusesData.find(s => s.manager_key === managerKey && s.date === dateStr);
+    let st = ex ? ex.status_type : '';
+    if (!st) { const dow = new Date(dateStr).getDay(); if (dow >= 1 && dow <= 5) st = 'В офисе'; }
     const { error } = await supabaseClient.from('manager_statuses').upsert({
-        manager_key: managerKey,
-        date: dateStr,
-        status_type: statusType,
-        comment: comment,
-        missed_hours: missedHours
+        manager_key: managerKey, date: dateStr, status_type: st,
+        comment: comment, missed_hours: ex ? ex.missed_hours : 0
     }, { onConflict: 'manager_key,date' });
-
-    if (error) {
-        alert('Ошибка сохранения: ' + error.message);
-    } else {
-        bootstrap.Modal.getInstance(document.getElementById('statusModal')).hide();
-        await loadStatuses();
-        renderWelcomeStatuses();
-    }
+    if (error) alert('Ошибка сохранения: ' + error.message);
+    else { bootstrap.Modal.getInstance(document.getElementById('statusModal')).hide(); await loadStatuses(); renderWelcomeStatuses(); }
 }
-
 function renderWelcomeStatuses() {
     const table = document.getElementById('teamStatusCalendar');
     if (!table) return;
-
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth(); 
+    const now = new Date(); const year = now.getFullYear(); const month = now.getMonth();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
-    
     let html = '<thead><tr><th>Дата</th>';
-    for (let m in managerNames) {
-        html += `<th>${managerNames[m]}</th>`;
-    }
+    for (let m in managerNames) html += `<th>${managerNames[m]}</th>`;
     html += '</tr></thead><tbody>';
-
     for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const dateObj = new Date(year, month, d);
-        const dayOfWeek = dateObj.getDay(); // 0 = Вс, 1 = Пн ... 6 = Сб
-        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-        const rowClass = isWeekend ? 'weekend-row' : '';
-        
-        const displayDate = `${String(d).padStart(2, '0')}.${String(month + 1).padStart(2, '0')} (${DAY_NAMES[dayOfWeek]})`;
-        
+        const dow = new Date(year, month, d).getDay();
+        const rowClass = (dow === 0 || dow === 6) ? 'weekend-row' : '';
+        const displayDate = `${String(d).padStart(2, '0')}.${String(month + 1).padStart(2, '0')} (${DAY_NAMES[dow]})`;
         html += `<tr class="${rowClass}"><td class="date-col">${displayDate}</td>`;
-        
         for (let m in managerNames) {
-            const status = statusesData.find(s => s.manager_key === m && s.date === dateStr) || {};
-            
-            let statusType = status.status_type || '';
-            if (!status.status_type && dayOfWeek >= 1 && dayOfWeek <= 5) {
-                statusType = 'В офисе';
-            }
-
-            const missed = status.missed_hours || 0;
-            
+            const st = statusesData.find(s => s.manager_key === m && s.date === dateStr) || {};
+            let stType = st.status_type || '';
+            if (!st.status_type && dow >= 1 && dow <= 5) stType = 'В офисе';
+            const missed = st.missed_hours || 0;
             let bgClass = 'status-select-none';
-            if (statusType === 'В офисе') bgClass = 'status-select-office';
-            else if (statusType === 'На удаленке') bgClass = 'status-select-remote';
-            else if (statusType === 'Больничный') bgClass = 'status-select-sick';
-            else if (statusType === 'Гос выходной') bgClass = 'status-select-holiday';
-            else if (statusType === 'Отпуск') bgClass = 'status-select-vacation';
-            else if (statusType === 'За свой счет') bgClass = 'status-select-unpaid';
-            
-            let optionsHtml = `
-                <option value="" ${statusType === '' ? 'selected' : ''}>—</option>
-                <option value="В офисе" ${statusType === 'В офисе' ? 'selected' : ''}>🟢 В офисе</option>
-                <option value="На удаленке" ${statusType === 'На удаленке' ? 'selected' : ''}>🏠 На удаленке</option>
-                <option value="Больничный" ${statusType === 'Больничный' ? 'selected' : ''}>🤒 Больничный</option>
-                <option value="Гос выходной" ${statusType === 'Гос выходной' ? 'selected' : ''}>🎉 Гос выходной</option>
-                <option value="Отпуск" ${statusType === 'Отпуск' ? 'selected' : ''}>🌴 Отпуск</option>
-                <option value="За свой счет" ${statusType === 'За свой счет' ? 'selected' : ''}>💸 За свой счет</option>
-            `;
-
-            html += `<td>
-                <div class="d-flex flex-column align-items-center justify-content-center">
-                    <select class="inline-status-select ${bgClass}" onchange="updateStatusInline('${m}', '${dateStr}', this.value)">
-                        ${optionsHtml}
-                    </select>
-                    <div class="d-flex align-items-center mt-1 gap-1">
-                        <input type="number" class="form-control form-control-sm text-center" style="width: 60px; height: 22px; padding: 0; font-size: 0.75rem; border-color: #e9e9e7;" 
-                               value="${missed > 0 ? missed : ''}" placeholder="0" min="0" step="0.5" 
-                               onchange="updateMissedHoursInline('${m}', '${dateStr}', this.value)" title="Пропущено часов">
-                        <span style="font-size: 0.7rem; color: var(--n-text-light);">ч.</span>
-                        <i class="bi bi-pencil-square comment-icon ms-1" onclick="openStatusModal('${m}', '${dateStr}')" title="Комментарий"></i>
-                    </div>
-                </div>
-            </td>`;
+            if (stType === 'В офисе') bgClass = 'status-select-office';
+            else if (stType === 'На удаленке') bgClass = 'status-select-remote';
+            else if (stType === 'Больничный') bgClass = 'status-select-sick';
+            else if (stType === 'Гос выходной') bgClass = 'status-select-holiday';
+            else if (stType === 'Отпуск') bgClass = 'status-select-vacation';
+            else if (stType === 'За свой счет') bgClass = 'status-select-unpaid';
+            const opts = `
+                <option value="" ${stType === '' ? 'selected' : ''}>—</option>
+                <option value="В офисе" ${stType === 'В офисе' ? 'selected' : ''}>🟢 В офисе</option>
+                <option value="На удаленке" ${stType === 'На удаленке' ? 'selected' : ''}>🏠 На удаленке</option>
+                <option value="Больничный" ${stType === 'Больничный' ? 'selected' : ''}>🤒 Больничный</option>
+                <option value="Гос выходной" ${stType === 'Гос выходной' ? 'selected' : ''}>🎉 Гос выходной</option>
+                <option value="Отпуск" ${stType === 'Отпуск' ? 'selected' : ''}>🌴 Отпуск</option>
+                <option value="За свой счет" ${stType === 'За свой счет' ? 'selected' : ''}>💸 За свой счет</option>`;
+            html += `<td><div class="d-flex flex-column align-items-center justify-content-center">
+                <select class="inline-status-select ${bgClass}" onchange="updateStatusInline('${m}', '${dateStr}', this.value)">${opts}</select>
+                <div class="d-flex align-items-center mt-1 gap-1">
+                    <input type="number" class="form-control form-control-sm text-center" style="width: 60px; height: 22px; padding: 0; font-size: 0.75rem; border-color: #e9e9e7;" value="${missed > 0 ? missed : ''}" placeholder="0" min="0" step="0.5" onchange="updateMissedHoursInline('${m}', '${dateStr}', this.value)" title="Пропущено часов">
+                    <span style="font-size: 0.7rem; color: var(--n-text-light);">ч.</span>
+                    <i class="bi bi-pencil-square comment-icon ms-1" onclick="openStatusModal('${m}', '${dateStr}')" title="Комментарий"></i>
+                </div></div></td>`;
         }
         html += '</tr>';
     }
@@ -1108,9 +464,7 @@ function renderWelcomeStatuses() {
     table.innerHTML = html;
 }
 
-/* ====================================================================
-   НАВИГАЦИЯ И СИСТЕМНЫЕ ФУНКЦИИ
-   ==================================================================== */
+/* ========= НАВИГАЦИЯ ========= */
 function enterSystem(manager) {
     currentManager = manager;
     document.getElementById('welcomeScreen').style.display = 'none';
@@ -1118,844 +472,397 @@ function enterSystem(manager) {
     document.getElementById('mainContent').style.display = 'block';
     switchManager(manager);
 }
-
 function goHome() {
     document.getElementById('welcomeScreen').style.display = 'flex';
     document.querySelector('.sidebar').style.display = 'none';
     document.getElementById('mainContent').style.display = 'none';
     loadStatuses().then(renderWelcomeStatuses);
 }
-
 function switchManager(manager) {
     currentManager = manager;
-    
     document.querySelectorAll('.manager-btn').forEach(btn => btn.classList.remove('active'));
     const activeBtn = document.getElementById('btn-' + manager);
     if (activeBtn) activeBtn.classList.add('active');
-
     if (manager === 'ramil') {
         document.getElementById('ramilCrmWrapper').style.display = 'block';
         document.getElementById('supportWrapper').style.display = 'none';
-        loadData(); 
+        loadData();
     } else {
         document.getElementById('ramilCrmWrapper').style.display = 'none';
         document.getElementById('supportWrapper').style.display = 'block';
         document.getElementById('currentManagerTitle').textContent = `Сопровождение: ${managerNames[manager]}`;
+        populateSupportMonths();
+        updateSupportSalesPlan();
     }
-    
     updateMissedHoursDisplay();
 }
 
-/* ====================================================================
-   CRM РАМИЛЯ (КЛИЕНТЫ)
-   ==================================================================== */
-function getStages(boardType) { 
-    if (boardType === 'm1' || boardType === 'table') return STAGES_MAIN; 
-    return boardType === 'main' ? STAGES_MAIN : STAGES_KEY; 
-}
-
-function isPaidStage(client) { 
-    if (client.boardType === 'table' || client.boardType === 'm1') return false;
-    return client.boardType === 'main' ? (client.stage >= 2 && client.stage !== 5) : (client.stage >= 7 && client.stage !== 10); 
-}
-
-function isActive(client) { 
-    if (client.boardType === 'table' || client.boardType === 'm1') return false;
-    return client.boardType === 'main' ? (client.stage !== 4 && client.stage !== 5) : (client.stage !== 9 && client.stage !== 10); 
-}
-
-function getUnifiedStage(client) {
-    if (client.boardType === 'table' || client.boardType === 'm1') return -1;
-    if (client.boardType === 'main') {
-        if (client.stage === 0) return 0;
-        if (client.stage === 1) return 5;
-        if (client.stage === 2) return 7;
-        if (client.stage === 3) return 8;
-        if (client.stage === 4) return 9;
-        if (client.stage === 5) return 10;
-    }
-    return client.stage;
-}
-
-function getMappedStage(client, unifiedStage) {
-    if (client.boardType === 'main') {
-        if (unifiedStage <= 4) return 0;
-        if (unifiedStage <= 6) return 1;
-        if (unifiedStage === 7) return 2;
-        if (unifiedStage === 8) return 3;
-        if (unifiedStage === 9) return 4;
-        return 5;
-    }
-    return unifiedStage;
-}
-
-function getTableData(client) {
-    let inn = '', comment = '', status = '';
-    if (client.notes && client.notes.startsWith('{')) {
-        try {
-            const obj = JSON.parse(client.notes);
-            inn = obj.inn || ''; comment = obj.comment || ''; status = obj.status || '';
-        } catch(e) {}
-    }
-    return { inn, comment, status };
-}
-
+/* ========= CRM РАМИЛЯ ========= */
+function getStages(boardType) { if (boardType === 'm1' || boardType === 'table') return STAGES_MAIN; return boardType === 'main' ? STAGES_MAIN : STAGES_KEY; }
+function isPaidStage(client) { if (client.boardType === 'table' || client.boardType === 'm1') return false; return client.boardType === 'main' ? (client.stage >= 2 && client.stage !== 5) : (client.stage >= 7 && client.stage !== 10); }
+function isActive(client) { if (client.boardType === 'table' || client.boardType === 'm1') return false; return client.boardType === 'main' ? (client.stage !== 4 && client.stage !== 5) : (client.stage !== 9 && client.stage !== 10); }
+function getUnifiedStage(client) { if (client.boardType === 'table' || client.boardType === 'm1') return -1; if (client.boardType === 'main') { if (client.stage === 0) return 0; if (client.stage === 1) return 5; if (client.stage === 2) return 7; if (client.stage === 3) return 8; if (client.stage === 4) return 9; if (client.stage === 5) return 10; } return client.stage; }
+function getMappedStage(client, us) { if (client.boardType === 'main') { if (us <= 4) return 0; if (us <= 6) return 1; if (us === 7) return 2; if (us === 8) return 3; if (us === 9) return 4; return 5; } return us; }
+function getTableData(client) { let inn = '', comment = '', status = ''; if (client.notes && client.notes.startsWith('{')) { try { const o = JSON.parse(client.notes); inn = o.inn || ''; comment = o.comment || ''; status = o.status || ''; } catch(e) {} } return { inn, comment, status }; }
 async function loadData() {
     document.getElementById('loadingIndicator').style.display = 'block';
     const { data, error } = await supabaseClient.from('clients').select('*');
-    if (error) {
-        console.error('Ошибка загрузки из Supabase:', error);
-        document.getElementById('loadingIndicator').style.display = 'none';
-        return;
-    }
-    
+    if (error) { console.error(error); document.getElementById('loadingIndicator').style.display = 'none'; return; }
     clients = data.map(c => {
         let bt = c.board_type;
-        if (bt !== 'm1' && bt !== 'table') {
-            const dir = (c.direction || '').toLowerCase();
-            bt = dir.includes('pix оператор') ? 'key' : 'main';
-        }
-        return {
-            id: c.id, name: c.name, boardType: bt, direction: c.direction, amount: Number(c.amount),
-            expectedMonth: c.expected_month, contact: c.contact, stage: c.stage, notes: c.notes,
-            dropReason: c.drop_reason, events: c.events || [], comments: c.comments || []
-        };
+        if (bt !== 'm1' && bt !== 'table') { const dir = (c.direction || '').toLowerCase(); bt = dir.includes('pix оператор') ? 'key' : 'main'; }
+        return { id: c.id, name: c.name, boardType: bt, direction: c.direction, amount: Number(c.amount), expectedMonth: c.expected_month, contact: c.contact, stage: c.stage, notes: c.notes, dropReason: c.drop_reason, events: c.events || [], comments: c.comments || [] };
     });
-
     refreshAll();
     document.getElementById('loadingIndicator').style.display = 'none';
 }
-
-function isValidUUID(str) {
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    return typeof str === 'string' && uuidRegex.test(str);
-}
-
+function isValidUUID(s) { return typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s); }
 async function saveClientToDB(client) {
-    const dbData = {
-        name: client.name, board_type: client.boardType, direction: client.direction, amount: client.amount,
-        expected_month: client.expectedMonth, contact: client.contact, stage: client.stage, notes: client.notes,
-        drop_reason: client.dropReason, events: client.events, comments: client.comments, updated_at: new Date().toISOString()
-    };
-    if (client.id && !client.id.startsWith('id_')) {
-        const { error } = await supabaseClient.from('clients').update(dbData).eq('id', client.id);
-        if (error) alert('❌ Ошибка обновления: ' + error.message);
-    } else {
-        const { data, error } = await supabaseClient.from('clients').insert([dbData]).select().single();
-        if (error) alert('❌ Ошибка создания: ' + error.message);
-        else client.id = data.id;
-    }
+    const db = { name: client.name, board_type: client.boardType, direction: client.direction, amount: client.amount, expected_month: client.expectedMonth, contact: client.contact, stage: client.stage, notes: client.notes, drop_reason: client.dropReason, events: client.events, comments: client.comments, updated_at: new Date().toISOString() };
+    if (client.id && !client.id.startsWith('id_')) { const { error } = await supabaseClient.from('clients').update(db).eq('id', client.id); if (error) alert('❌ Ошибка обновления: ' + error.message); }
+    else { const { data, error } = await supabaseClient.from('clients').insert([db]).select().single(); if (error) alert('❌ Ошибка создания: ' + error.message); else client.id = data.id; }
 }
-
 async function deleteClientsFromDB(ids) {
-    const validIds = ids.filter(id => isValidUUID(id));
-    if (validIds.length === 0) return;
-    
-    const chunkSize = 100;
-    for (let i = 0; i < validIds.length; i += chunkSize) {
-        const chunk = validIds.slice(i, i + chunkSize);
-        const { error } = await supabaseClient.from('clients').delete().in('id', chunk);
-        if (error) {
-            alert('❌ Ошибка удаления: ' + error.message);
-            return;
-        }
-    }
+    const v = ids.filter(isValidUUID); if (!v.length) return;
+    for (let i = 0; i < v.length; i += 100) { const chunk = v.slice(i, i + 100); const { error } = await supabaseClient.from('clients').delete().in('id', chunk); if (error) { alert('❌ Ошибка удаления: ' + error.message); return; } }
 }
-
-supabaseClient.channel('clients-changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'clients' }, () => loadData())
-    .subscribe();
-
+supabaseClient.channel('clients-changes').on('postgres_changes', { event: '*', schema: 'public', table: 'clients' }, () => loadData()).subscribe();
 function generateId() { return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9); }
-
 function showPage(pageId) {
     document.querySelectorAll('#ramilCrmWrapper .page').forEach(p => p.classList.remove('active'));
     document.getElementById(pageId).classList.add('active');
     if (pageId === 'mainMenu') { updateStats(); populatePlanMonths(); updateSalesPlan(); renderBoardAll(); }
     if (pageId === 'boardMain') { populateMonthFilter('monthFilterMain', 'main'); renderBoard('main'); }
     if (pageId === 'boardKey') { populateMonthFilter('monthFilterKey', 'key'); renderBoard('key'); }
-    if (pageId === 'boardTable') { renderSimpleTable('table'); }
-    if (pageId === 'boardM1') { renderSimpleTable('m1'); }
+    if (pageId === 'boardTable') renderSimpleTable('table');
+    if (pageId === 'boardM1') renderSimpleTable('m1');
 }
-
 function populatePlanMonths() {
-    const select = document.getElementById('planMonthSelect');
-    if (!select) return;
-    const current = select.value;
-    const months = new Set();
+    const s = document.getElementById('planMonthSelect'); if (!s) return;
+    const cur = s.value; const months = new Set();
     clients.forEach(c => { if (c.expectedMonth) months.add(c.expectedMonth); });
-    const today = new Date();
-    months.add(`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2, '0')}`);
+    const t = new Date(); months.add(`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`);
     const sorted = Array.from(months).sort();
-    select.innerHTML = sorted.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
-    if (current && months.has(current)) select.value = current;
-    else select.value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2, '0')}`;
+    s.innerHTML = sorted.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+    if (cur && months.has(cur)) s.value = cur; else s.value = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;
 }
-
 function updateSalesPlan() {
-    const monthSelect = document.getElementById('planMonthSelect');
-    if (!monthSelect) return;
-    const targetMonth = monthSelect.value;
-    const planTarget = 750000;
-    
-    const paidClients = clients.filter(c => c.expectedMonth === targetMonth && isPaidStage(c));
-    const paidSum = paidClients.reduce((s, c) => s + (parseFloat(c.amount) || 0), 0);
-    const percent = Math.min(100, Math.round((paidSum / planTarget) * 100));
+    const s = document.getElementById('planMonthSelect'); if (!s) return;
+    const tm = s.value; const planTarget = 750000;
+    const paid = clients.filter(c => c.expectedMonth === tm && isPaidStage(c));
+    const paidSum = paid.reduce((a, c) => a + (parseFloat(c.amount) || 0), 0);
+    const pct = Math.min(100, Math.round((paidSum / planTarget) * 100));
     document.getElementById('planPaid').textContent = formatAmount(paidSum) + ' ₽';
-    document.getElementById('planPercent').textContent = percent + '%';
-    document.getElementById('planClientsCount').textContent = paidClients.length;
+    document.getElementById('planPercent').textContent = pct + '%';
+    document.getElementById('planClientsCount').textContent = paid.length;
     const bar = document.getElementById('planProgressBar');
-    bar.style.width = percent + '%';
-    bar.style.backgroundColor = percent >= 100 ? 'var(--n-green)' : 'var(--n-red)';
-
-    const issuedClients = clients.filter(c => c.boardType === 'main' && (c.stage === 3 || c.stage === 4));
-    const issuedSum = issuedClients.reduce((s, c) => s + (parseFloat(c.amount) || 0), 0);
-    const issuedPercent = Math.min(100, Math.round((issuedSum / planTarget) * 100));
-    document.getElementById('issuedSum').textContent = formatAmount(issuedSum) + ' ₽';
-    document.getElementById('issuedPercent').textContent = issuedPercent + '%';
-    document.getElementById('issuedBar').style.width = issuedPercent + '%';
-    
-    const signedClients = clients.filter(c => c.boardType === 'main' && c.stage === 4);
-    const signedSum = signedClients.reduce((s, c) => s + (parseFloat(c.amount) || 0), 0);
-    const signedPercent = Math.min(100, Math.round((signedSum / planTarget) * 100));
-    document.getElementById('signedSum').textContent = formatAmount(signedSum) + ' ₽';
-    document.getElementById('signedPercent').textContent = signedPercent + '%';
-    document.getElementById('signedBar').style.width = signedPercent + '%';
+    bar.style.width = pct + '%';
+    bar.style.backgroundColor = pct >= 100 ? 'var(--n-green)' : 'var(--n-red)';
+    const issued = clients.filter(c => c.boardType === 'main' && (c.stage === 3 || c.stage === 4));
+    const iSum = issued.reduce((a, c) => a + (parseFloat(c.amount) || 0), 0);
+    const iPct = Math.min(100, Math.round((iSum / planTarget) * 100));
+    document.getElementById('issuedSum').textContent = formatAmount(iSum) + ' ₽';
+    document.getElementById('issuedPercent').textContent = iPct + '%';
+    document.getElementById('issuedBar').style.width = iPct + '%';
+    const signed = clients.filter(c => c.boardType === 'main' && c.stage === 4);
+    const sSum = signed.reduce((a, c) => a + (parseFloat(c.amount) || 0), 0);
+    const sPct = Math.min(100, Math.round((sSum / planTarget) * 100));
+    document.getElementById('signedSum').textContent = formatAmount(sSum) + ' ₽';
+    document.getElementById('signedPercent').textContent = sPct + '%';
+    document.getElementById('signedBar').style.width = sPct + '%';
 }
-
 function updateStats() {
-    const activeClients = clients.filter(isActive);
-    const waitingClients = activeClients.filter(c => !isPaidStage(c));
-    const totalAmount = waitingClients.reduce((s, c) => s + (parseFloat(c.amount) || 0), 0);
-    document.getElementById('statClientsCount').textContent = activeClients.length;
-    document.getElementById('statTotalAmount').textContent = formatAmount(totalAmount) + ' ₽';
-    
-    const keyWaiting = waitingClients.filter(c => c.boardType === 'key');
-    const keySum = keyWaiting.reduce((s, c) => s + (parseFloat(c.amount) || 0), 0);
-    document.getElementById('statKeyTotalAmount').textContent = formatAmount(keySum) + ' ₽';
-    
+    const act = clients.filter(isActive);
+    const wait = act.filter(c => !isPaidStage(c));
+    const tot = wait.reduce((a, c) => a + (parseFloat(c.amount) || 0), 0);
+    document.getElementById('statClientsCount').textContent = act.length;
+    document.getElementById('statTotalAmount').textContent = formatAmount(tot) + ' ₽';
+    const kw = wait.filter(c => c.boardType === 'key');
+    const kSum = kw.reduce((a, c) => a + (parseFloat(c.amount) || 0), 0);
+    document.getElementById('statKeyTotalAmount').textContent = formatAmount(kSum) + ' ₽';
     document.getElementById('mainClientCount').textContent = clients.filter(c => c.boardType === 'main').length;
     document.getElementById('keyClientCount').textContent = clients.filter(c => c.boardType === 'key').length;
     document.getElementById('tableClientCount').textContent = clients.filter(c => c.boardType === 'table').length;
     document.getElementById('m1ClientCount').textContent = clients.filter(c => c.boardType === 'm1').length;
-    renderFunnelByMonth(activeClients);
+    renderFunnelByMonth(act);
 }
-
-function renderFunnelByMonth(activeClients) {
-    const container = document.getElementById('funnelByMonth');
-    const byMonth = {};
-    activeClients.forEach(c => {
-        const key = c.expectedMonth || '';
-        if (!byMonth[key]) byMonth[key] = { expected: { main: 0, key: 0, m1: 0 }, paid: { main: 0, key: 0, m1: 0 } };
-        const isPaid = isPaidStage(c);
-        const bucket = isPaid ? byMonth[key].paid : byMonth[key].expected;
-        const type = c.boardType || 'main';
-        bucket[type] = (bucket[type] || 0) + (parseFloat(c.amount) || 0);
-    });
-    const keys = Object.keys(byMonth).sort((a, b) => { if (!a) return 1; if (!b) return -1; return a.localeCompare(b); });
-    if (keys.length === 0) return container.innerHTML = '<p class="text-muted small mb-0">Нет данных.</p>';
-    container.innerHTML = keys.map(k => {
-        const label = k ? formatMonthLabel(k) : 'Без месяца';
-        const d = byMonth[k];
-        const expTotal = d.expected.main + d.expected.key + d.expected.m1;
-        const paidTotal = d.paid.main + d.paid.key + d.paid.m1;
-        let html = `<div class="stat-card p-3" style="min-width:260px; border-left: 3px solid var(--n-border);"><div class="text-muted small fw-bold mb-2">${label}</div>`;
-        if (expTotal > 0) {
-            html += `<div class="d-flex justify-content-between align-items-center mb-1"><span class="text-secondary small fw-semibold">Ожидается:</span><span class="fw-bold text-dark">${formatAmount(expTotal)} ₽</span></div>
-                <div class="small text-muted mb-2" style="font-size: 0.8rem; line-height: 1.4;">
-                    <div class="d-flex justify-content-between"><span>Текущие:</span> <span>${formatAmount(d.expected.main)} ₽</span></div>
-                    <div class="d-flex justify-content-between"><span>Pix оператор:</span> <span>${formatAmount(d.expected.key)} ₽</span></div>
-                </div>`;
-        }
-        if (paidTotal > 0) {
-            html += `<div class="${expTotal > 0 ? 'border-top pt-2 mt-1' : ''}"><div class="d-flex justify-content-between align-items-center mb-1"><span class="text-success small fw-semibold">Оплачено:</span><span class="fw-bold text-success">${formatAmountCompact(paidTotal)} ₽</span></div>
-                <div class="small text-muted" style="font-size: 0.8rem; line-height: 1.4;">
-                    <div class="d-flex justify-content-between"><span>Текущие:</span> <span>${formatAmountCompact(d.paid.main)} ₽</span></div>
-                    <div class="d-flex justify-content-between"><span>Pix оператор:</span> <span>${formatAmountCompact(d.paid.key)} ₽</span></div>
-                </div></div>`;
-        }
-        html += `</div>`;
-        return html;
+function renderFunnelByMonth(act) {
+    const c = document.getElementById('funnelByMonth');
+    const by = {};
+    act.forEach(x => { const k = x.expectedMonth || ''; if (!by[k]) by[k] = { expected: { main: 0, key: 0, m1: 0 }, paid: { main: 0, key: 0, m1: 0 } }; const p = isPaidStage(x); const b = p ? by[k].paid : by[k].expected; const t = x.boardType || 'main'; b[t] = (b[t] || 0) + (parseFloat(x.amount) || 0); });
+    const keys = Object.keys(by).sort((a, b) => { if (!a) return 1; if (!b) return -1; return a.localeCompare(b); });
+    if (!keys.length) return c.innerHTML = '<p class="text-muted small mb-0">Нет данных.</p>';
+    c.innerHTML = keys.map(k => {
+        const d = by[k]; const e = d.expected.main + d.expected.key + d.expected.m1; const p = d.paid.main + d.paid.key + d.paid.m1;
+        let h = `<div class="stat-card p-3" style="min-width:260px; border-left: 3px solid var(--n-border);"><div class="text-muted small fw-bold mb-2">${k ? formatMonthLabel(k) : 'Без месяца'}</div>`;
+        if (e > 0) h += `<div class="d-flex justify-content-between align-items-center mb-1"><span class="text-secondary small fw-semibold">Ожидается:</span><span class="fw-bold text-dark">${formatAmount(e)} ₽</span></div><div class="small text-muted mb-2" style="font-size: 0.8rem; line-height: 1.4;"><div class="d-flex justify-content-between"><span>Текущие:</span> <span>${formatAmount(d.expected.main)} ₽</span></div><div class="d-flex justify-content-between"><span>Pix:</span> <span>${formatAmount(d.expected.key)} ₽</span></div></div>`;
+        if (p > 0) h += `<div class="${e > 0 ? 'border-top pt-2 mt-1' : ''}"><div class="d-flex justify-content-between align-items-center mb-1"><span class="text-success small fw-semibold">Оплачено:</span><span class="fw-bold text-success">${formatAmountCompact(p)} ₽</span></div><div class="small text-muted" style="font-size: 0.8rem; line-height: 1.4;"><div class="d-flex justify-content-between"><span>Текущие:</span> <span>${formatAmountCompact(d.paid.main)} ₽</span></div><div class="d-flex justify-content-between"><span>Pix:</span> <span>${formatAmountCompact(d.paid.key)} ₽</span></div></div></div>`;
+        h += '</div>'; return h;
     }).join('');
 }
-
-function formatMonthLabel(ym) {
-    if (!ym) return 'не указан';
-    const parts = ym.split('-');
-    if (parts.length < 2) return ym;
-    const m = parseInt(parts[1], 10);
-    return m >= 1 && m <= 12 ? `${MONTH_NAMES[m - 1]} ${parts[0]}` : ym;
+function formatMonthLabel(ym) { if (!ym) return 'не указан'; const p = ym.split('-'); if (p.length < 2) return ym; const m = parseInt(p[1], 10); return m >= 1 && m <= 12 ? `${MONTH_NAMES[m - 1]} ${p[0]}` : ym; }
+function populateMonthFilter(id, bt) {
+    const s = document.getElementById(id); if (!s) return;
+    const cur = s.value; const months = new Set();
+    clients.filter(c => c.boardType === bt).forEach(c => { if (c.expectedMonth) months.add(c.expectedMonth); });
+    s.innerHTML = '<option value="">Все месяцы</option>' + Array.from(months).sort().map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+    if (cur && s.querySelector(`option[value="${cur}"]`)) s.value = cur;
 }
-
-function populateMonthFilter(selectId, boardType) {
-    const select = document.getElementById(selectId);
-    if (!select) return;
-    const current = select.value;
-    const months = new Set();
-    clients.filter(c => c.boardType === boardType).forEach(c => { if (c.expectedMonth) months.add(c.expectedMonth); });
-    select.innerHTML = '<option value="">Все месяцы</option>' + Array.from(months).sort().map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
-    if (current && select.querySelector(`option[value="${current}"]`)) select.value = current;
-}
-
-function getFilteredClientsForBoard(boardType) {
-    const selectId = boardType === 'main' ? 'monthFilterMain' : 'monthFilterKey';
-    const el = document.getElementById(selectId);
-    const filterValue = el ? el.value : '';
+function getFilteredClientsForBoard(bt) {
+    const sid = bt === 'main' ? 'monthFilterMain' : 'monthFilterKey';
+    const el = document.getElementById(sid); const fv = el ? el.value : '';
     return clients.filter(c => {
-        if (filterValue && c.expectedMonth !== filterValue) return false;
-        if (boardType === 'main') return c.boardType !== 'm1' && c.boardType !== 'table';
-        if (boardType === 'key') return c.boardType !== 'm1' && c.boardType !== 'table' && c.direction && c.direction.toLowerCase().includes('pix оператор');
+        if (fv && c.expectedMonth !== fv) return false;
+        if (bt === 'main') return c.boardType !== 'm1' && c.boardType !== 'table';
+        if (bt === 'key') return c.boardType !== 'm1' && c.boardType !== 'table' && c.direction && c.direction.toLowerCase().includes('pix оператор');
         return false;
     });
 }
-
-function renderBoard(boardType) {
-    const boardId = boardType === 'main' ? 'kanban-main' : 'kanban-key';
-    const board = document.getElementById(boardId);
-    if (!board) return;
-    board.innerHTML = '';
-    const clientsOfType = getFilteredClientsForBoard(boardType);
-    const stages = getStages(boardType);
-    stages.forEach((stage, stageIndex) => {
-        const col = document.createElement('div');
-        col.className = 'kanban-column';
-        col.dataset.stage = stageIndex;
-        const stageClients = clientsOfType.filter(c => c.stage === stageIndex);
-        col.innerHTML = `
-            <div class="column-header">
-                <span class="stage-title">${stage}</span>
-                <div class="d-flex align-items-center gap-2"><span class="badge bg-secondary rounded-pill">${stageClients.length}</span>
-                ${stageClients.length > 0 ? `<button class="btn btn-sm btn-outline-danger py-0 px-1" title="Удалить всех" onclick="deleteAllInStage('${boardType}', ${stageIndex})"><i class="bi bi-trash"></i></button>` : ''}</div>
-            </div>
-            <div class="cards-container" data-stage-container="${stageIndex}">${stageClients.map(client => renderClientCard(client)).join('')}</div>`;
-        col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('drag-over'); });
+function renderBoard(bt) {
+    const id = bt === 'main' ? 'kanban-main' : 'kanban-key';
+    const b = document.getElementById(id); if (!b) return; b.innerHTML = '';
+    const cc = getFilteredClientsForBoard(bt); const stages = getStages(bt);
+    stages.forEach((st, i) => {
+        const col = document.createElement('div'); col.className = 'kanban-column'; col.dataset.stage = i;
+        const sc = cc.filter(c => c.stage === i);
+        col.innerHTML = `<div class="column-header"><span class="stage-title">${st}</span><div class="d-flex align-items-center gap-2"><span class="badge bg-secondary rounded-pill">${sc.length}</span>${sc.length > 0 ? `<button class="btn btn-sm btn-outline-danger py-0 px-1" title="Удалить всех" onclick="deleteAllInStage('${bt}', ${i})"><i class="bi bi-trash"></i></button>` : ''}</div></div><div class="cards-container" data-stage-container="${i}">${sc.map(c => renderClientCard(c)).join('')}</div>`;
+        col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
         col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
-        col.addEventListener('drop', (e) => {
-            e.preventDefault(); col.classList.remove('drag-over');
-            const clientId = e.dataTransfer.getData('text/plain');
-            if (clientId) {
-                const client = clients.find(c => c.id === clientId);
-                if (client && client.boardType === boardType && client.stage !== stageIndex) moveClientToStage(clientId, stageIndex);
-            }
-        });
-        board.appendChild(col);
+        col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drag-over'); const cid = e.dataTransfer.getData('text/plain'); if (cid) { const c = clients.find(x => x.id === cid); if (c && c.boardType === bt && c.stage !== i) moveClientToStage(cid, i); } });
+        b.appendChild(col);
     });
 }
-
 function renderBoardAll() {
-    const board = document.getElementById('kanban-all');
-    if (!board) return;
-    board.innerHTML = '';
-    const stages = STAGES_KEY;
-    stages.forEach((stage, stageIndex) => {
-        const col = document.createElement('div');
-        col.className = 'kanban-column';
-        const stageClients = clients.filter(c => c.boardType !== 'm1' && c.boardType !== 'table' && getUnifiedStage(c) === stageIndex);
-        col.innerHTML = `
-            <div class="column-header">
-                <span class="stage-title">${stage}</span>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-secondary rounded-pill">${stageClients.length}</span>
-                </div>
-            </div>
-            <div class="cards-container" data-stage-container="${stageIndex}">
-                ${stageClients.map(client => renderClientCard(client)).join('')}
-            </div>`;
-        
-        col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('drag-over'); });
+    const b = document.getElementById('kanban-all'); if (!b) return; b.innerHTML = '';
+    STAGES_KEY.forEach((st, i) => {
+        const col = document.createElement('div'); col.className = 'kanban-column';
+        const sc = clients.filter(c => c.boardType !== 'm1' && c.boardType !== 'table' && getUnifiedStage(c) === i);
+        col.innerHTML = `<div class="column-header"><span class="stage-title">${st}</span><div class="d-flex align-items-center gap-2"><span class="badge bg-secondary rounded-pill">${sc.length}</span></div></div><div class="cards-container" data-stage-container="${i}">${sc.map(c => renderClientCard(c)).join('')}</div>`;
+        col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
         col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
-        col.addEventListener('drop', (e) => {
-            e.preventDefault(); col.classList.remove('drag-over');
-            const clientId = e.dataTransfer.getData('text/plain');
-            if (clientId) {
-                const client = clients.find(c => c.id === clientId);
-                if (client) {
-                    const newMappedStage = getMappedStage(client, stageIndex);
-                    if (client.stage !== newMappedStage) {
-                        moveClientToStage(clientId, newMappedStage);
-                    }
-                }
-            }
-        });
-        board.appendChild(col);
+        col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drag-over'); const cid = e.dataTransfer.getData('text/plain'); if (cid) { const c = clients.find(x => x.id === cid); if (c) { const ms = getMappedStage(c, i); if (c.stage !== ms) moveClientToStage(cid, ms); } } });
+        b.appendChild(col);
     });
 }
-
-function renderSimpleTable(boardType) {
-    const tbodyId = boardType === 'table' ? 'tableBody' : 'm1TableBody';
-    const tbody = document.getElementById(tbodyId);
-    if (!tbody) return;
-    tbody.innerHTML = '';
-    const tableClients = clients.filter(c => c.boardType === boardType);
-    
-    if (tableClients.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Нет данных. Нажмите "Добавить строку" или "Импорт из Excel".</td></tr>`;
-        return;
-    }
-    
-    tableClients.forEach(client => {
-        const data = getTableData(client);
-        
-        let rowClass = '';
-        if (data.status === 'no_interest') rowClass = 'row-status-no-interest';
-        else if (data.status === 'in_progress') rowClass = 'row-status-in-progress';
-        else if (data.status === 'search') rowClass = 'row-status-search';
-        else if (data.status === 'catch') rowClass = 'row-status-catch';
-
-        const tr = document.createElement('tr');
-        tr.className = rowClass;
-        tr.innerHTML = `
-            <td><input type="text" class="table-input" value="${escapeHtml(client.name)}" onchange="updateTableClient('${client.id}', 'name', this.value)"></td>
-            <td><input type="text" class="table-input" value="${escapeHtml(data.inn)}" onchange="updateTableClient('${client.id}', 'inn', this.value)"></td>
-            <td><input type="text" class="table-input" value="${escapeHtml(client.contact)}" onchange="updateTableClient('${client.id}', 'contact', this.value)"></td>
-            <td><input type="text" class="table-input" value="${escapeHtml(data.comment)}" onchange="updateTableClient('${client.id}', 'comment', this.value)"></td>
-            <td>
-                <select class="table-input" onchange="updateTableClient('${client.id}', 'status', this.value)">
-                    <option value="">— Без статуса —</option>
-                    <option value="no_interest" ${data.status === 'no_interest' ? 'selected' : ''}>Нет интереса</option>
-                    <option value="in_progress" ${data.status === 'in_progress' ? 'selected' : ''}>Взял в работу</option>
-                    <option value="search" ${data.status === 'search' ? 'selected' : ''}>Поиск иного лица</option>
-                    <option value="catch" ${data.status === 'catch' ? 'selected' : ''}>Есть прикол</option>
-                </select>
-            </td>
-            <td class="text-center" style="white-space: nowrap;">
-                <button class="btn btn-sm btn-outline-secondary me-1" title="Задачи/Комментарии" onclick="openClientModal('${client.id}')"><i class="bi bi-chat-left-text"></i></button>
-                <button class="btn btn-sm btn-success" onclick="moveToKanban('${client.id}')" title="Перенести в воронку"><i class="bi bi-arrow-right-circle"></i></button>
-                <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteClientById('${client.id}')" title="Удалить"><i class="bi bi-trash"></i></button>
-            </td>
-        `;
-        tbody.appendChild(tr);
+function renderSimpleTable(bt) {
+    const id = bt === 'table' ? 'tableBody' : 'm1TableBody';
+    const t = document.getElementById(id); if (!t) return; t.innerHTML = '';
+    const tc = clients.filter(c => c.boardType === bt);
+    if (!tc.length) { t.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Нет данных. Нажмите "Добавить строку" или "Импорт из Excel".</td></tr>`; return; }
+    tc.forEach(c => {
+        const d = getTableData(c);
+        let rc = '';
+        if (d.status === 'no_interest') rc = 'row-status-no-interest';
+        else if (d.status === 'in_progress') rc = 'row-status-in-progress';
+        else if (d.status === 'search') rc = 'row-status-search';
+        else if (d.status === 'catch') rc = 'row-status-catch';
+        const tr = document.createElement('tr'); tr.className = rc;
+        tr.innerHTML = `<td><input type="text" class="table-input" value="${escapeHtml(c.name)}" onchange="updateTableClient('${c.id}', 'name', this.value)"></td><td><input type="text" class="table-input" value="${escapeHtml(d.inn)}" onchange="updateTableClient('${c.id}', 'inn', this.value)"></td><td><input type="text" class="table-input" value="${escapeHtml(c.contact)}" onchange="updateTableClient('${c.id}', 'contact', this.value)"></td><td><input type="text" class="table-input" value="${escapeHtml(d.comment)}" onchange="updateTableClient('${c.id}', 'comment', this.value)"></td><td><select class="table-input" onchange="updateTableClient('${c.id}', 'status', this.value)"><option value="">— Без статуса —</option><option value="no_interest" ${d.status === 'no_interest' ? 'selected' : ''}>Нет интереса</option><option value="in_progress" ${d.status === 'in_progress' ? 'selected' : ''}>Взял в работу</option><option value="search" ${d.status === 'search' ? 'selected' : ''}>Поиск иного лица</option><option value="catch" ${d.status === 'catch' ? 'selected' : ''}>Есть прикол</option></select></td><td class="text-center" style="white-space: nowrap;"><button class="btn btn-sm btn-outline-secondary me-1" title="Задачи/Комментарии" onclick="openClientModal('${c.id}')"><i class="bi bi-chat-left-text"></i></button><button class="btn btn-sm btn-success" onclick="moveToKanban('${c.id}')" title="Перенести в воронку"><i class="bi bi-arrow-right-circle"></i></button><button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteClientById('${c.id}')" title="Удалить"><i class="bi bi-trash"></i></button></td>`;
+        t.appendChild(tr);
     });
 }
-
-async function addTableRow(boardType) {
-    const newClient = {
-        id: generateId(),
-        name: 'Новый клиент',
-        boardType: boardType,
-        contact: '',
-        notes: JSON.stringify({ inn: '', comment: '', status: '' }),
-        stage: 0,
-        amount: 0,
-        direction: '',
-        expectedMonth: '',
-        dropReason: '',
-        events: [],
-        comments: []
-    };
-    await saveClientToDB(newClient);
-    await loadData();
-}
-
-async function deleteAllTableClients(boardType) {
-    const tableClients = clients.filter(c => c.boardType === boardType);
-    if (tableClients.length === 0) return alert('Таблица уже пуста.');
-    
-    if (!confirm(`Вы уверены, что хотите удалить ВСЕХ клиентов (${tableClients.length}) из этой таблицы? Действие необратимо.`)) return;
-    
-    const ids = tableClients.map(c => c.id);
-    await deleteClientsFromDB(ids);
-    await loadData();
-}
-
-async function updateTableClient(id, field, value) {
-    const client = clients.find(c => c.id === id);
-    if (!client) return;
-    
-    if (field === 'name') client.name = value;
-    else if (field === 'contact') client.contact = value;
-    else {
-        let data = getTableData(client);
-        data[field] = value;
-        client.notes = JSON.stringify(data);
-    }
-    await saveClientToDB(client);
-    if (field === 'status') renderSimpleTable(client.boardType);
-}
-
+async function addTableRow(bt) { const nc = { id: generateId(), name: 'Новый клиент', boardType: bt, contact: '', notes: JSON.stringify({ inn: '', comment: '', status: '' }), stage: 0, amount: 0, direction: '', expectedMonth: '', dropReason: '', events: [], comments: [] }; await saveClientToDB(nc); await loadData(); }
+async function deleteAllTableClients(bt) { const tc = clients.filter(c => c.boardType === bt); if (!tc.length) return alert('Таблица уже пуста.'); if (!confirm(`Удалить всех (${tc.length})?`)) return; await deleteClientsFromDB(tc.map(c => c.id)); await loadData(); }
+async function updateTableClient(id, f, v) { const c = clients.find(x => x.id === id); if (!c) return; if (f === 'name') c.name = v; else if (f === 'contact') c.contact = v; else { const d = getTableData(c); d[f] = v; c.notes = JSON.stringify(d); } await saveClientToDB(c); if (f === 'status') renderSimpleTable(c.boardType); }
 async function moveToKanban(id) {
-    const client = clients.find(c => c.id === id);
-    if (!client) return;
-    
-    const choice = prompt('В какую воронку перенести клиента?\nВведите "main" (Текущие) или "key" (Pix оператор):', 'main');
-    if (choice && (choice.toLowerCase() === 'main' || choice.toLowerCase() === 'key')) {
-        const targetType = choice.toLowerCase();
-        client.boardType = targetType;
-        client.stage = 0;
-        await saveClientToDB(client);
-        await loadData();
-        alert(`Клиент перенесен в воронку: ${targetType === 'main' ? 'Текущие' : 'Pix оператор'}`);
-    }
+    const c = clients.find(x => x.id === id); if (!c) return;
+    const ch = prompt('В какую воронку перенести?\nmain = Текущие, key = Pix оператор:', 'main');
+    if (ch && (ch.toLowerCase() === 'main' || ch.toLowerCase() === 'key')) { const t = ch.toLowerCase(); c.boardType = t; c.stage = 0; await saveClientToDB(c); await loadData(); alert(`Клиент перенесен в ${t === 'main' ? 'Текущие' : 'Pix оператор'}`); }
 }
-
-async function deleteClientById(id) {
-    if (!confirm('Удалить этого клиента?')) return;
-    await deleteClientsFromDB([id]);
-    await loadData();
+async function deleteClientById(id) { if (!confirm('Удалить?')) return; await deleteClientsFromDB([id]); await loadData(); }
+function renderClientCard(c) {
+    const ne = c.events.length > 0 ? c.events.slice().sort((a, b) => new Date(a.datetime) - new Date(b.datetime))[0] : null;
+    const fd = ne ? formatDate(ne.datetime) : 'нет планов';
+    const p = isPaidStage(c);
+    const pb = p ? `<span class="paid-badge"><i class="bi bi-check-circle-fill"></i> Оплачен</span>` : `<span class="unpaid-badge"><i class="bi bi-clock"></i> Не оплачен</span>`;
+    const db = (c.dropReason) ? `<div class="mt-2"><span class="drop-badge"><i class="bi bi-x-circle"></i> ${escapeHtml(c.dropReason)}</span></div>` : '';
+    let bi = '';
+    if (c.boardType === 'main') bi = '<span class="badge bg-secondary ms-2" style="font-size:0.6rem">тек</span>';
+    if (c.boardType === 'key') bi = '<span class="badge bg-primary ms-2" style="font-size:0.6rem">pix</span>';
+    if (c.boardType === 'table') bi = '<span class="badge bg-warning text-dark ms-2" style="font-size:0.6rem">таб</span>';
+    if (c.boardType === 'm1') bi = '<span class="badge bg-info text-dark ms-2" style="font-size:0.6rem">м1</span>';
+    const sn = getStages(c.boardType)[c.stage] || 'Неизвестно';
+    return `<div class="card client-card" draggable="true" data-client-id="${c.id}"><div class="card-body" onclick="openClientModal('${c.id}')"><h6 class="card-title mb-1 fw-bold">${escapeHtml(c.name)} ${bi}</h6><div class="client-summary mb-2 d-flex gap-2 align-items-center flex-wrap"><span class="amount-badge">${formatAmount(c.amount)} ₽</span>${c.expectedMonth ? `<span class="month-badge-n">${formatMonthLabel(c.expectedMonth)}</span>` : ''}${pb}</div>${c.direction ? `<div class="client-summary small mb-1"><i class="bi bi-bullseye"></i> ${escapeHtml(c.direction)}</div>` : ''}<div class="client-summary small text-muted mb-2"><i class="bi bi-person"></i> ${escapeHtml(c.contact)}</div><div class="client-summary small text-muted mb-1"><i class="bi bi-calendar2-week"></i> ${fd}</div><div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top"><span class="text-muted small">${sn}</span></div>${db}</div></div>`;
 }
-
-function renderClientCard(client) {
-    const nextEvent = client.events.length > 0 ? client.events.slice().sort((a, b) => new Date(a.datetime) - new Date(b.datetime))[0] : null;
-    const formattedDate = nextEvent ? formatDate(nextEvent.datetime) : 'нет планов';
-    const isPaid = isPaidStage(client);
-    const paidBadge = isPaid ? `<span class="paid-badge"><i class="bi bi-check-circle-fill"></i> Оплачен</span>` : `<span class="unpaid-badge"><i class="bi bi-clock"></i> Не оплачен</span>`;
-    const dropBadge = (client.dropReason) ? `<div class="mt-2"><span class="drop-badge"><i class="bi bi-x-circle"></i> ${escapeHtml(client.dropReason)}</span></div>` : '';
-    const amountText = formatAmount(client.amount);
-    
-    let boardIcon = '';
-    if (client.boardType === 'main') boardIcon = '<span class="badge bg-secondary ms-2" style="font-size:0.6rem">тек</span>';
-    if (client.boardType === 'key') boardIcon = '<span class="badge bg-primary ms-2" style="font-size:0.6rem">pix</span>';
-    if (client.boardType === 'table') boardIcon = '<span class="badge bg-warning text-dark ms-2" style="font-size:0.6rem">таб</span>';
-    if (client.boardType === 'm1') boardIcon = '<span class="badge bg-info text-dark ms-2" style="font-size:0.6rem">м1</span>';
-
-    const stageName = getStages(client.boardType)[client.stage] || 'Неизвестно';
-    return `
-        <div class="card client-card" draggable="true" data-client-id="${client.id}">
-            <div class="card-body" onclick="openClientModal('${client.id}')">
-                <h6 class="card-title mb-1 fw-bold">${escapeHtml(client.name)} ${boardIcon}</h6>
-                <div class="client-summary mb-2 d-flex gap-2 align-items-center flex-wrap">
-                    <span class="amount-badge">${amountText} ₽</span>
-                    ${client.expectedMonth ? `<span class="month-badge-n">${formatMonthLabel(client.expectedMonth)}</span>` : ''}
-                    ${paidBadge}
-                </div>
-                ${client.direction ? `<div class="client-summary small mb-1"><i class="bi bi-bullseye"></i> ${escapeHtml(client.direction)}</div>` : ''}
-                <div class="client-summary small text-muted mb-2"><i class="bi bi-person"></i> ${escapeHtml(client.contact)}</div>
-                <div class="client-summary small text-muted mb-1"><i class="bi bi-calendar2-week"></i> ${formattedDate}</div>
-                <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top"><span class="text-muted small">${stageName}</span></div>
-                ${dropBadge}
-            </div>
-        </div>`;
-}
-
-function formatAmount(amount) { return amount ? Number(amount).toLocaleString('ru-RU') : '0'; }
-function formatAmountCompact(amount) { const n = Number(amount) || 0; if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + ' млн'; if (n >= 1e3) return (n / 1e3).toFixed(0) + ' тыс'; return n.toLocaleString('ru-RU'); }
-function formatDate(datetime) { return datetime ? new Date(datetime).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'не указано'; }
-function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
-
-async function deleteAllInStage(boardType, stageIndex) {
-    const toDelete = clients.filter(c => c.boardType === boardType && c.stage === stageIndex);
-    if (toDelete.length === 0) return alert('Нет клиентов.');
-    if (!confirm(`Удалить всех (${toDelete.length})?`)) return;
-    await deleteClientsFromDB(toDelete.map(c => c.id));
-    await loadData();
-}
-
+function formatAmount(a) { return a ? Number(a).toLocaleString('ru-RU') : '0'; }
+function formatAmountCompact(a) { const n = Number(a) || 0; if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + ' млн'; if (n >= 1e3) return (n / 1e3).toFixed(0) + ' тыс'; return n.toLocaleString('ru-RU'); }
+function formatDate(dt) { return dt ? new Date(dt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'не указано'; }
+function escapeHtml(t) { if (!t) return ''; const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+async function deleteAllInStage(bt, i) { const td = clients.filter(c => c.boardType === bt && c.stage === i); if (!td.length) return alert('Нет клиентов.'); if (!confirm(`Удалить всех (${td.length})?`)) return; await deleteClientsFromDB(td.map(c => c.id)); await loadData(); }
 function refreshAll() {
-    populateMonthFilter('monthFilterMain', 'main'); 
-    populateMonthFilter('monthFilterKey', 'key');
-    renderBoard('main'); 
-    renderBoard('key'); 
-    renderSimpleTable('table');
-    renderSimpleTable('m1');
-    updateStats(); 
-    populatePlanMonths(); 
-    updateSalesPlan();
-    renderBoardAll();
+    populateMonthFilter('monthFilterMain', 'main'); populateMonthFilter('monthFilterKey', 'key');
+    renderBoard('main'); renderBoard('key'); renderSimpleTable('table'); renderSimpleTable('m1');
+    updateStats(); populatePlanMonths(); updateSalesPlan(); renderBoardAll();
 }
-
-async function moveClientToStage(clientId, stage) {
-    const client = clients.find(c => c.id === clientId);
-    if (!client) return;
-    const stages = getStages(client.boardType);
-    const dropIndex = stages.length - 1;
-    if (stage === dropIndex && client.stage !== dropIndex) {
-        pendingDropMove = { clientId, stage };
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('dropReasonModal')).show();
-        return;
-    }
-    client.stage = stage;
-    if (stage !== dropIndex) client.dropReason = '';
-    renderBoard(client.boardType);
-    renderBoardAll();
-    await saveClientToDB(client);
-    await loadData();
+async function moveClientToStage(cid, stage) {
+    const c = clients.find(x => x.id === cid); if (!c) return;
+    const stages = getStages(c.boardType); const di = stages.length - 1;
+    if (stage === di && c.stage !== di) { pendingDropMove = { clientId: cid, stage }; bootstrap.Modal.getOrCreateInstance(document.getElementById('dropReasonModal')).show(); return; }
+    c.stage = stage; if (stage !== di) c.dropReason = '';
+    renderBoard(c.boardType); renderBoardAll(); await saveClientToDB(c); await loadData();
 }
-
 async function confirmDropMove() {
-    const selected = document.querySelector('input[name="dropReasonRadio"]:checked');
-    if (!selected) return alert('Выберите причину.');
-    if (pendingDropMove) {
-        const client = clients.find(c => c.id === pendingDropMove.clientId);
-        if (client) {
-            client.stage = pendingDropMove.stage; client.dropReason = selected.value;
-            renderBoard(client.boardType);
-            renderBoardAll();
-            await saveClientToDB(client); await loadData();
-        }
-    }
+    const s = document.querySelector('input[name="dropReasonRadio"]:checked'); if (!s) return alert('Выберите причину.');
+    if (pendingDropMove) { const c = clients.find(x => x.id === pendingDropMove.clientId); if (c) { c.stage = pendingDropMove.stage; c.dropReason = s.value; renderBoard(c.boardType); renderBoardAll(); await saveClientToDB(c); await loadData(); } }
     pendingDropMove = null; bootstrap.Modal.getInstance(document.getElementById('dropReasonModal')).hide();
 }
 function cancelDropMove() { pendingDropMove = null; }
-
 function openClientModal(clientId = null) {
     const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('clientModal'));
-    const idField = document.getElementById('clientId');
+    const idF = document.getElementById('clientId');
     document.getElementById('clientName').value = ''; document.getElementById('clientDirection').value = ''; document.getElementById('clientAmount').value = '';
     document.getElementById('clientExpectedMonth').value = ''; document.getElementById('clientContact').value = ''; document.getElementById('clientDropReason').value = '';
     document.getElementById('clientNotes').value = ''; document.getElementById('eventDateTime').value = ''; document.getElementById('eventDescription').value = '';
     document.getElementById('eventListContainer').innerHTML = '<p class="text-muted small">Нет задач.</p>'; document.getElementById('commentText').value = '';
     document.getElementById('commentListContainer').innerHTML = '<p class="text-muted small">Нет комментариев.</p>'; document.getElementById('dropReasonBlock').style.display = 'none';
-
     if (clientId) {
-        const client = clients.find(c => c.id === clientId);
-        if (!client) return;
+        const c = clients.find(x => x.id === clientId); if (!c) return;
         document.getElementById('clientModalTitle').textContent = 'Карточка клиента';
-        idField.value = clientId; document.getElementById('clientName').value = client.name; document.getElementById('clientDirection').value = client.direction || '';
-        document.getElementById('clientAmount').value = client.amount; document.getElementById('clientExpectedMonth').value = client.expectedMonth || '';
-        document.getElementById('clientContact').value = client.contact; document.getElementById('clientNotes').value = client.notes;
-        document.getElementById('clientBoardType').value = client.boardType;
-        updateModalStages(); document.getElementById('clientStage').value = client.stage;
-        if (client.dropReason) document.getElementById('clientDropReason').value = client.dropReason;
+        idF.value = clientId; document.getElementById('clientName').value = c.name; document.getElementById('clientDirection').value = c.direction || '';
+        document.getElementById('clientAmount').value = c.amount; document.getElementById('clientExpectedMonth').value = c.expectedMonth || '';
+        document.getElementById('clientContact').value = c.contact; document.getElementById('clientNotes').value = c.notes;
+        document.getElementById('clientBoardType').value = c.boardType;
+        updateModalStages(); document.getElementById('clientStage').value = c.stage;
+        if (c.dropReason) document.getElementById('clientDropReason').value = c.dropReason;
         document.getElementById('deleteClientBtn').style.display = 'inline-block';
-        renderEventsInModal(client.events); populateCommentTaskSelect(client.events); renderCommentsInModal(client.comments || [], client.events || []);
+        renderEventsInModal(c.events); populateCommentTaskSelect(c.events); renderCommentsInModal(c.comments || [], c.events || []);
     } else {
         document.getElementById('clientModalTitle').textContent = 'Новый клиент';
-        idField.value = ''; document.getElementById('clientBoardType').value = 'auto'; updateModalStages(); document.getElementById('clientStage').value = '0';
+        idF.value = ''; document.getElementById('clientBoardType').value = 'auto'; updateModalStages(); document.getElementById('clientStage').value = '0';
         document.getElementById('deleteClientBtn').style.display = 'none';
         renderEventsInModal([]); populateCommentTaskSelect([]); renderCommentsInModal([], []);
     }
     modal.show();
 }
-
 function updateModalStages() {
-    let type = document.getElementById('clientBoardType').value;
+    let t = document.getElementById('clientBoardType').value;
     const dir = document.getElementById('clientDirection').value.toLowerCase();
-    if (type === 'auto') {
-        type = dir.includes('pix оператор') ? 'key' : 'main';
-    }
-    const stages = getStages(type); const stageSelect = document.getElementById('clientStage'); const currentVal = stageSelect.value;
-    stageSelect.innerHTML = stages.map((s, i) => `<option value="${i}">${s}</option>`).join('');
-    if (currentVal !== undefined && currentVal < stages.length) stageSelect.value = currentVal;
-    const dropIndex = stages.length - 1; document.getElementById('dropReasonBlock').style.display = parseInt(stageSelect.value, 10) === dropIndex ? 'block' : 'none';
+    if (t === 'auto') t = dir.includes('pix оператор') ? 'key' : 'main';
+    const stages = getStages(t); const s = document.getElementById('clientStage'); const cv = s.value;
+    s.innerHTML = stages.map((x, i) => `<option value="${i}">${x}</option>`).join('');
+    if (cv !== undefined && cv < stages.length) s.value = cv;
+    const di = stages.length - 1; document.getElementById('dropReasonBlock').style.display = parseInt(s.value, 10) === di ? 'block' : 'none';
 }
-
 document.getElementById('clientBoardType').addEventListener('change', updateModalStages);
 document.getElementById('clientDirection').addEventListener('input', () => { if (document.getElementById('clientBoardType').value === 'auto') updateModalStages(); });
-document.addEventListener('change', (e) => {
-    if (e.target && e.target.id === 'clientStage') {
-        const client = clients.find(c => c.id === document.getElementById('clientId').value);
-        const boardType = client ? client.boardType : 'main'; const stages = getStages(boardType); const dropIndex = stages.length - 1;
-        document.getElementById('dropReasonBlock').style.display = parseInt(e.target.value, 10) === dropIndex ? 'block' : 'none';
-    }
-});
-
-function renderEventsInModal(events) {
-    const container = document.getElementById('eventListContainer');
-    if (!events || events.length === 0) return container.innerHTML = '<p class="text-muted small mb-0">Нет задач.</p>';
-    container.innerHTML = events.slice().sort((a, b) => new Date(a.datetime) - new Date(b.datetime)).map(ev => {
-        const clientId = document.getElementById('clientId').value; const client = clients.find(c => c.id === clientId);
-        const linkedCount = client ? (client.comments || []).filter(c => c.eventId === ev.id).length : 0;
-        const badge = linkedCount > 0 ? `<span class="comment-task-badge"><i class="bi bi-chat-left-text"></i> ${linkedCount}</span>` : '';
-        return `<div class="event-item"><div class="event-info"><span class="event-date">${formatDate(ev.datetime)} ${badge}</span><span class="text-muted small">${escapeHtml(ev.description)}</span></div><button class="btn btn-outline-danger btn-sm border-0" onclick="deleteEventFromModal('${ev.id}')"><i class="bi bi-trash"></i></button></div>`;
-    }).join('');
+document.addEventListener('change', e => { if (e.target && e.target.id === 'clientStage') { const c = clients.find(x => x.id === document.getElementById('clientId').value); const bt = c ? c.boardType : 'main'; const st = getStages(bt); const di = st.length - 1; document.getElementById('dropReasonBlock').style.display = parseInt(e.target.value, 10) === di ? 'block' : 'none'; } });
+function renderEventsInModal(ev) {
+    const ct = document.getElementById('eventListContainer');
+    if (!ev || !ev.length) return ct.innerHTML = '<p class="text-muted small mb-0">Нет задач.</p>';
+    ct.innerHTML = ev.slice().sort((a, b) => new Date(a.datetime) - new Date(b.datetime)).map(x => { const c = clients.find(y => y.id === document.getElementById('clientId').value); const lc = c ? (c.comments || []).filter(y => y.eventId === x.id).length : 0; const b = lc > 0 ? `<span class="comment-task-badge"><i class="bi bi-chat-left-text"></i> ${lc}</span>` : ''; return `<div class="event-item"><div class="event-info"><span class="event-date">${formatDate(x.datetime)} ${b}</span><span class="text-muted small">${escapeHtml(x.description)}</span></div><button class="btn btn-outline-danger btn-sm border-0" onclick="deleteEventFromModal('${x.id}')"><i class="bi bi-trash"></i></button></div>`; }).join('');
 }
-
-function populateCommentTaskSelect(events) {
-    const select = document.getElementById('commentTaskSelect'); const current = select.value; select.innerHTML = '<option value="">Общий комментарий</option>';
-    (events || []).slice().sort((a, b) => new Date(a.datetime) - new Date(b.datetime)).forEach(ev => {
-        const opt = document.createElement('option'); opt.value = ev.id; opt.textContent = `${formatDate(ev.datetime)} — ${ev.description.substring(0, 30)}${ev.description.length > 30 ? '…' : ''}`; select.appendChild(opt);
-    });
-    if (current && select.querySelector(`option[value="${current}"]`)) select.value = current;
+function populateCommentTaskSelect(ev) {
+    const s = document.getElementById('commentTaskSelect'); const cur = s.value; s.innerHTML = '<option value="">Общий комментарий</option>';
+    (ev || []).slice().sort((a, b) => new Date(a.datetime) - new Date(b.datetime)).forEach(x => { const o = document.createElement('option'); o.value = x.id; o.textContent = `${formatDate(x.datetime)} — ${x.description.substring(0, 30)}${x.description.length > 30 ? '…' : ''}`; s.appendChild(o); });
+    if (cur && s.querySelector(`option[value="${cur}"]`)) s.value = cur;
 }
-
-function renderCommentsInModal(comments, events) {
-    const container = document.getElementById('commentListContainer');
-    if (!comments || comments.length === 0) return container.innerHTML = '<p class="text-muted small mb-0">Комментариев пока нет.</p>';
-    const eventsMap = {}; (events || []).forEach(ev => { eventsMap[ev.id] = ev; });
-    const general = comments.filter(c => !c.eventId || !eventsMap[c.eventId]); const byEvent = {};
-    comments.forEach(c => { if (c.eventId && eventsMap[c.eventId]) { if (!byEvent[c.eventId]) byEvent[c.eventId] = []; byEvent[c.eventId].push(c); } });
-    let html = '';
-    if (general.length > 0) {
-        html += `<div class="comment-group"><div class="comment-group-header"><span>Общие</span><span class="badge bg-secondary">${general.length}</span></div><div class="comment-group-body">`;
-        general.slice().sort((a, b) => new Date(b.datetime) - new Date(a.datetime)).forEach(c => {
-            html += `<div class="comment-item"><div class="comment-info"><span class="comment-date">${formatDate(c.datetime)}</span><span class="text-muted small">${escapeHtml(c.text)}</span></div><button class="btn btn-outline-danger btn-sm border-0" onclick="deleteCommentFromModal('${c.id}')"><i class="bi bi-trash"></i></button></div>`;
-        });
-        html += '</div></div>';
-    }
-    Object.keys(byEvent).forEach(evId => {
-        const ev = eventsMap[evId]; const list = byEvent[evId].slice().sort((a, b) => new Date(b.datetime) - new Date(a.datetime));
-        html += `<div class="comment-group"><div class="comment-group-header"><span><i class="bi bi-calendar-check"></i> ${formatDate(ev.datetime)}</span><span class="badge bg-secondary">${list.length}</span></div><div class="comment-group-body">`;
-        list.forEach(c => { html += `<div class="comment-item"><div class="comment-info"><span class="comment-date">${formatDate(c.datetime)}</span><span class="text-muted small">${escapeHtml(c.text)}</span></div><button class="btn btn-outline-danger btn-sm border-0" onclick="deleteCommentFromModal('${c.id}')"><i class="bi bi-trash"></i></button></div>`; });
-        html += '</div></div>';
-    });
-    container.innerHTML = html;
+function renderCommentsInModal(cm, ev) {
+    const ct = document.getElementById('commentListContainer');
+    if (!cm || !cm.length) return ct.innerHTML = '<p class="text-muted small mb-0">Комментариев пока нет.</p>';
+    const map = {}; (ev || []).forEach(x => map[x.id] = x);
+    const gen = cm.filter(c => !c.eventId || !map[c.eventId]); const byEv = {};
+    cm.forEach(c => { if (c.eventId && map[c.eventId]) { if (!byEv[c.eventId]) byEv[c.eventId] = []; byEv[c.eventId].push(c); } });
+    let h = '';
+    if (gen.length) { h += `<div class="comment-group"><div class="comment-group-header"><span>Общие</span><span class="badge bg-secondary">${gen.length}</span></div><div class="comment-group-body">`; gen.slice().sort((a, b) => new Date(b.datetime) - new Date(a.datetime)).forEach(c => { h += `<div class="comment-item"><div class="comment-info"><span class="comment-date">${formatDate(c.datetime)}</span><span class="text-muted small">${escapeHtml(c.text)}</span></div><button class="btn btn-outline-danger btn-sm border-0" onclick="deleteCommentFromModal('${c.id}')"><i class="bi bi-trash"></i></button></div>`; }); h += '</div></div>'; }
+    Object.keys(byEv).forEach(eid => { const e = map[eid]; const l = byEv[eid].slice().sort((a, b) => new Date(b.datetime) - new Date(a.datetime)); h += `<div class="comment-group"><div class="comment-group-header"><span><i class="bi bi-calendar-check"></i> ${formatDate(e.datetime)}</span><span class="badge bg-secondary">${l.length}</span></div><div class="comment-group-body">`; l.forEach(c => { h += `<div class="comment-item"><div class="comment-info"><span class="comment-date">${formatDate(c.datetime)}</span><span class="text-muted small">${escapeHtml(c.text)}</span></div><button class="btn btn-outline-danger btn-sm border-0" onclick="deleteCommentFromModal('${c.id}')"><i class="bi bi-trash"></i></button></div>`; }); h += '</div></div>'; });
+    ct.innerHTML = h;
 }
-
 async function addEventFromModal() {
-    const clientId = document.getElementById('clientId').value; const datetime = document.getElementById('eventDateTime').value; const description = document.getElementById('eventDescription').value.trim();
-    if (!clientId) return alert('Сначала сохраните клиента.'); if (!datetime || !description) return alert('Заполните дату и описание.');
-    const client = clients.find(c => c.id === clientId); if (!client) return;
-    client.events.push({ id: generateId(), datetime, description, comments: [] });
-    renderEventsInModal(client.events); populateCommentTaskSelect(client.events);
+    const cid = document.getElementById('clientId').value; const dt = document.getElementById('eventDateTime').value; const ds = document.getElementById('eventDescription').value.trim();
+    if (!cid) return alert('Сначала сохраните клиента.'); if (!dt || !ds) return alert('Заполните дату и описание.');
+    const c = clients.find(x => x.id === cid); if (!c) return;
+    c.events.push({ id: generateId(), datetime: dt, description: ds, comments: [] });
+    renderEventsInModal(c.events); populateCommentTaskSelect(c.events);
     document.getElementById('eventDateTime').value = ''; document.getElementById('eventDescription').value = '';
-    await saveClientToDB(client); await loadData();
+    await saveClientToDB(c); await loadData();
 }
-
-async function deleteEventFromModal(eventId) {
-    const clientId = document.getElementById('clientId').value; const client = clients.find(c => c.id === clientId);
-    if (!client || !confirm('Удалить задачу?')) return;
-    client.events = client.events.filter(e => e.id !== eventId);
-    (client.comments || []).forEach(c => { if (c.eventId === eventId) c.eventId = null; });
-    renderEventsInModal(client.events); populateCommentTaskSelect(client.events); renderCommentsInModal(client.comments, client.events);
-    await saveClientToDB(client); await loadData();
+async function deleteEventFromModal(eid) {
+    const cid = document.getElementById('clientId').value; const c = clients.find(x => x.id === cid);
+    if (!c || !confirm('Удалить задачу?')) return;
+    c.events = c.events.filter(e => e.id !== eid);
+    (c.comments || []).forEach(x => { if (x.eventId === eid) x.eventId = null; });
+    renderEventsInModal(c.events); populateCommentTaskSelect(c.events); renderCommentsInModal(c.comments, c.events);
+    await saveClientToDB(c); await loadData();
 }
-
 async function addCommentFromModal() {
-    const clientId = document.getElementById('clientId').value; const text = document.getElementById('commentText').value.trim(); const eventId = document.getElementById('commentTaskSelect').value || null;
-    if (!text) return alert('Введите текст.'); if (!clientId) return alert('Сначала сохраните клиента.');
-    const client = clients.find(c => c.id === clientId);
-    client.comments.push({ id: generateId(), datetime: new Date().toISOString(), text, eventId });
-    renderCommentsInModal(client.comments, client.events); renderEventsInModal(client.events);
+    const cid = document.getElementById('clientId').value; const t = document.getElementById('commentText').value.trim(); const eid = document.getElementById('commentTaskSelect').value || null;
+    if (!t) return alert('Введите текст.'); if (!cid) return alert('Сначала сохраните клиента.');
+    const c = clients.find(x => x.id === cid);
+    c.comments.push({ id: generateId(), datetime: new Date().toISOString(), text: t, eventId: eid });
+    renderCommentsInModal(c.comments, c.events); renderEventsInModal(c.events);
     document.getElementById('commentText').value = '';
-    await saveClientToDB(client); await loadData();
+    await saveClientToDB(c); await loadData();
 }
-
-async function deleteCommentFromModal(commentId) {
-    const clientId = document.getElementById('clientId').value; const client = clients.find(c => c.id === clientId);
-    if (!client) return;
-    client.comments = client.comments.filter(c => c.id !== commentId);
-    renderCommentsInModal(client.comments, client.events); renderEventsInModal(client.events);
-    await saveClientToDB(client); await loadData();
+async function deleteCommentFromModal(cmid) {
+    const cid = document.getElementById('clientId').value; const c = clients.find(x => x.id === cid); if (!c) return;
+    c.comments = c.comments.filter(x => x.id !== cmid);
+    renderCommentsInModal(c.comments, c.events); renderEventsInModal(c.events);
+    await saveClientToDB(c); await loadData();
 }
-
 async function saveClient() {
     const id = document.getElementById('clientId').value; const name = document.getElementById('clientName').value.trim();
     const amount = parseFloat(document.getElementById('clientAmount').value) || 0; const stage = parseInt(document.getElementById('clientStage').value, 10);
-    const dropReason = document.getElementById('clientDropReason').value; const boardTypeSelection = document.getElementById('clientBoardType').value;
-    const direction = document.getElementById('clientDirection').value.trim();
-    
+    const dr = document.getElementById('clientDropReason').value; const bts = document.getElementById('clientBoardType').value;
+    const dir = document.getElementById('clientDirection').value.trim();
     if (!name) return alert('Укажите название.');
-    
-    let boardType = boardTypeSelection;
-    if (boardTypeSelection === 'auto') {
-        boardType = direction.toLowerCase().includes('pix оператор') ? 'key' : 'main';
-    }
-    
-    const stages = getStages(boardType); const dropIndex = stages.length - 1;
-    if (stage === dropIndex && !dropReason) return alert('Укажите причину отвала.');
-    const data = {
-        name, amount, direction, expectedMonth: document.getElementById('clientExpectedMonth').value || '',
-        contact: document.getElementById('clientContact').value.trim(), stage, notes: document.getElementById('clientNotes').value.trim(), boardType,
-        dropReason: (stage === dropIndex) ? dropReason : ''
-    };
-    if (id) { const client = clients.find(c => c.id === id); Object.assign(client, data); await saveClientToDB(client); }
-    else { const newClient = { id: generateId(), ...data, events: [], comments: [] }; await saveClientToDB(newClient); }
+    let bt = bts; if (bts === 'auto') bt = dir.toLowerCase().includes('pix оператор') ? 'key' : 'main';
+    const stages = getStages(bt); const di = stages.length - 1;
+    if (stage === di && !dr) return alert('Укажите причину отвала.');
+    const data = { name, amount, direction: dir, expectedMonth: document.getElementById('clientExpectedMonth').value || '', contact: document.getElementById('clientContact').value.trim(), stage, notes: document.getElementById('clientNotes').value.trim(), boardType: bt, dropReason: (stage === di) ? dr : '' };
+    if (id) { const c = clients.find(x => x.id === id); Object.assign(c, data); await saveClientToDB(c); }
+    else { const nc = { id: generateId(), ...data, events: [], comments: [] }; await saveClientToDB(nc); }
     await loadData(); bootstrap.Modal.getInstance(document.getElementById('clientModal')).hide();
 }
-
-async function deleteClient() {
-    const id = document.getElementById('clientId').value;
-    if (!id) return;
-    await deleteClientsFromDB([id]); 
-    await loadData(); 
-    bootstrap.Modal.getInstance(document.getElementById('clientModal')).hide();
-}
-
-function openImportModal() {
-    document.getElementById('excelFileInput').value = '';
-    document.getElementById('importResult').innerHTML = '';
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('importModal')).show();
-}
-
+async function deleteClient() { const id = document.getElementById('clientId').value; if (!id) return; await deleteClientsFromDB([id]); await loadData(); bootstrap.Modal.getInstance(document.getElementById('clientModal')).hide(); }
+function openImportModal() { document.getElementById('excelFileInput').value = ''; document.getElementById('importResult').innerHTML = ''; bootstrap.Modal.getOrCreateInstance(document.getElementById('importModal')).show(); }
 function exportToExcel() {
-    if (clients.length === 0) return alert('Нет данных для экспорта.');
-    const dataToExport = clients.map(c => ({
-        'Название': c.name, 'Направление': c.direction || '', 'Сумма': c.amount || 0,
-        'Месяц': c.expectedMonth || '', 'Контакт': c.contact || '',
-        'Стадия': getStages(c.boardType)[c.stage] || '', 'Заметки': c.notes || '',
-        'Причина отвала': c.dropReason || '', 'Тип воронки': c.boardType
-    }));
-    const ws = XLSX.utils.json_to_sheet(dataToExport);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Клиенты");
+    if (!clients.length) return alert('Нет данных для экспорта.');
+    const d = clients.map(c => ({ 'Название': c.name, 'Направление': c.direction || '', 'Сумма': c.amount || 0, 'Месяц': c.expectedMonth || '', 'Контакт': c.contact || '', 'Стадия': getStages(c.boardType)[c.stage] || '', 'Заметки': c.notes || '', 'Причина отвала': c.dropReason || '', 'Тип воронки': c.boardType }));
+    const ws = XLSX.utils.json_to_sheet(d); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Клиенты");
     ws['!cols'] = [{wch: 25}, {wch: 20}, {wch: 10}, {wch: 10}, {wch: 30}, {wch: 20}, {wch: 40}, {wch: 20}, {wch: 15}];
     XLSX.writeFile(wb, `CRM_Клиенты_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
-
-function exportTableToExcel(boardType) {
-    const tableClients = clients.filter(c => c.boardType === boardType);
-    if (tableClients.length === 0) return alert('Нет данных для экспорта.');
-    
-    const dataToExport = tableClients.map(c => {
-        const data = getTableData(c);
-        let statusText = '';
-        if (data.status === 'no_interest') statusText = 'Нет интереса';
-        else if (data.status === 'in_progress') statusText = 'Взял в работу';
-        else if (data.status === 'search') statusText = 'Поиск иного лица';
-        else if (data.status === 'catch') statusText = 'Есть прикол';
-        
-        return {
-            'Название клиента': c.name, 'ИНН': data.inn, 'Контактное лицо': c.contact,
-            'Комментарий': data.comment, 'Статус': statusText
-        };
-    });
-    
-    const ws = XLSX.utils.json_to_sheet(dataToExport);
-    const wb = XLSX.utils.book_new();
-    const sheetName = boardType === 'table' ? 'ИНН' : 'М-1';
-    XLSX.utils.book_append_sheet(wb, ws, sheetName);
-    XLSX.writeFile(wb, `${sheetName}_Клиенты_${new Date().toISOString().slice(0,10)}.xlsx`);
+function exportTableToExcel(bt) {
+    const tc = clients.filter(c => c.boardType === bt); if (!tc.length) return alert('Нет данных.');
+    const d = tc.map(c => { const x = getTableData(c); let s = ''; if (x.status === 'no_interest') s = 'Нет интереса'; else if (x.status === 'in_progress') s = 'Взял в работу'; else if (x.status === 'search') s = 'Поиск иного лица'; else if (x.status === 'catch') s = 'Есть прикол'; return { 'Название клиента': c.name, 'ИНН': x.inn, 'Контактное лицо': c.contact, 'Комментарий': x.comment, 'Статус': s }; });
+    const ws = XLSX.utils.json_to_sheet(d); const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, bt === 'table' ? 'ИНН' : 'М-1');
+    XLSX.writeFile(wb, `${bt === 'table' ? 'ИНН' : 'М-1'}_Клиенты_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
-
 function parseMonthValue(raw) {
     if (!raw) return '';
     const s = String(raw).trim().toLowerCase();
     let m = s.match(/^(\d{4})[-\/.](\d{1,2})$/);
     if (m) return `${m[1]}-${String(parseInt(m[2], 10)).padStart(2, '0')}`;
-    const ym = s.match(/(\d{4})/);
-    const mn = s.match(/[а-яё]+/);
-    if (ym && mn) {
-        const idx = MONTH_NAMES.findIndex(n => n.startsWith(mn[0]));
-        if (idx >= 0) return `${ym[1]}-${String(idx + 1).padStart(2, '0')}`;
-    }
+    const ym = s.match(/(\d{4})/); const mn = s.match(/[а-яё]+/);
+    if (ym && mn) { const i = MONTH_NAMES.findIndex(n => n.startsWith(mn[0])); if (i >= 0) return `${ym[1]}-${String(i + 1).padStart(2, '0')}`; }
     return '';
 }
 
+/* ========= ИМПОРТ ОБЩИХ КЛИЕНТОВ ========= */
 async function importFromExcel() {
-    const input = document.getElementById('excelFileInput');
-    const result = document.getElementById('importResult');
+    const input = document.getElementById('excelFileInput'); const result = document.getElementById('importResult');
     if (!input.files.length) return result.innerHTML = '<div class="alert alert-warning">Выберите файл.</div>';
     const reader = new FileReader();
     reader.onload = async function (e) {
         try {
-            const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, defval: '' });
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
             if (rows.length < 2) throw new Error('Файл пустой.');
             const header = rows[0].map(h => String(h).trim().toLowerCase());
-            const idx = {
-                name: header.findIndex(h => h.includes('назв') || h.includes('клиент') || h.includes('компан')),
-                amount: header.findIndex(h => h.includes('сумм') || h.includes('оплат')),
-                month: header.findIndex(h => h.includes('месяц') || h.includes('приход')),
-                stage: header.findIndex(h => h.includes('стади') || h.includes('этап')),
-            };
+            const idx = { name: header.findIndex(h => h.includes('назв') || h.includes('клиент') || h.includes('компан')), amount: header.findIndex(h => h.includes('сумм') || h.includes('оплат')), month: header.findIndex(h => h.includes('месяц') || h.includes('приход')), stage: header.findIndex(h => h.includes('стади') || h.includes('этап')) };
             if (idx.name < 0) throw new Error('Нет столбца "Название".');
-            
             const newClients = [];
             for (let i = 1; i < rows.length; i++) {
-                const row = rows[i];
-                if (!row || !row[idx.name]) continue;
+                const row = rows[i]; if (!row || !row[idx.name]) continue;
                 const amount = idx.amount >= 0 ? parseFloat(String(row[idx.amount] || '').replace(/[^\d.,-]/g, '').replace(',', '.')) || 0 : 0;
-                const direction = ''; 
-                const boardType = 'main';
-                
-                const stages = getStages(boardType);
-                const stageRaw = idx.stage >= 0 ? String(row[idx.stage] || '').trim() : '0';
-                let stage = /^\d+$/.test(stageRaw) ? parseInt(stageRaw, 10) : stages.findIndex(s => s.toLowerCase() === stageRaw.toLowerCase());
+                const stages = getStages('main');
+                const sr = idx.stage >= 0 ? String(row[idx.stage] || '').trim() : '0';
+                let stage = /^\d+$/.test(sr) ? parseInt(sr, 10) : stages.findIndex(s => s.toLowerCase() === sr.toLowerCase());
                 if (stage < 0 || stage >= stages.length) stage = 0;
-                
-                newClients.push({
-                    name: String(row[idx.name]).trim(),
-                    board_type: boardType, direction: direction, amount,
-                    expected_month: idx.month >= 0 ? parseMonthValue(row[idx.month]) : '',
-                    contact: '', stage, notes: '', drop_reason: '', events: [], comments: []
-                });
+                newClients.push({ name: String(row[idx.name]).trim(), board_type: 'main', direction: '', amount, expected_month: idx.month >= 0 ? parseMonthValue(row[idx.month]) : '', contact: '', stage, notes: '', drop_reason: '', events: [], comments: [] });
             }
-            
-            if (newClients.length > 0) {
-                const { error } = await supabaseClient.from('clients').insert(newClients);
-                if (error) throw error;
-            }
-            
+            if (newClients.length) { const { error } = await supabaseClient.from('clients').insert(newClients); if (error) throw error; }
             result.innerHTML = `<div class="alert alert-success">Импортировано: ${newClients.length}</div>`;
             await loadData();
         } catch (err) { result.innerHTML = `<div class="alert alert-danger">Ошибка: ${escapeHtml(err.message)}</div>`; }
@@ -1964,67 +871,29 @@ async function importFromExcel() {
 }
 
 async function importTableFromExcel(event, boardType) {
-    const file = event.target.files[0];
-    if (!file) return;
-
+    const file = event.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = async function (e) {
         try {
-            const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, defval: '' });
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
             if (rows.length < 2) throw new Error('Файл пустой.');
-
             const header = rows[0].map(h => String(h).trim().toLowerCase());
-            
-            const idx = {
-                name: header.findIndex(h => h.includes('назв') || h.includes('клиент') || h.includes('компан')),
-                inn: header.findIndex(h => h.includes('инн')),
-                contact: header.findIndex(h => h.includes('контакт') || h.includes('лицо') || h.includes('телефон') || h.includes('фио')),
-                comment: header.findIndex(h => h.includes('коммент') || h.includes('примеч')),
-                status: header.findIndex(h => h.includes('статус'))
-            };
-
+            const idx = { name: header.findIndex(h => h.includes('назв') || h.includes('клиент') || h.includes('компан')), inn: header.findIndex(h => h.includes('инн')), contact: header.findIndex(h => h.includes('контакт') || h.includes('лицо') || h.includes('телефон') || h.includes('фио')), comment: header.findIndex(h => h.includes('коммент') || h.includes('примеч')), status: header.findIndex(h => h.includes('статус')) };
             if (idx.name < 0) throw new Error('Не найден столбец "Название клиента".');
-
-            const reverseStatusMap = {
-                'нет интереса': 'no_interest',
-                'взял в работу': 'in_progress',
-                'поиск иного лица': 'search',
-                'есть прикол': 'catch'
-            };
-
+            const rsm = { 'нет интереса': 'no_interest', 'взял в работу': 'in_progress', 'поиск иного лица': 'search', 'есть прикол': 'catch' };
             const newClients = [];
             for (let i = 1; i < rows.length; i++) {
-                const row = rows[i];
-                if (!row || !row[idx.name]) continue;
-
-                const name = String(row[idx.name]).trim();
-                if (!name || name.toLowerCase() === 'нет компании с выручкой') continue;
-
+                const row = rows[i]; if (!row || !row[idx.name]) continue;
+                const name = String(row[idx.name]).trim(); if (!name || name.toLowerCase() === 'нет компании с выручкой') continue;
                 const inn = idx.inn >= 0 ? String(row[idx.inn] || '').trim() : '';
                 const contact = idx.contact >= 0 ? String(row[idx.contact] || '').trim() : '';
                 const comment = idx.comment >= 0 ? String(row[idx.comment] || '').trim() : '';
-                
                 let status = '';
-                if (idx.status >= 0) {
-                    const rawStatus = String(row[idx.status] || '').trim().toLowerCase();
-                    status = reverseStatusMap[rawStatus] || '';
-                }
-
-                const notes = JSON.stringify({ inn, comment, status });
-
-                newClients.push({
-                    name, board_type: boardType, direction: '',
-                    amount: 0, expected_month: '', contact, stage: 0,
-                    notes, drop_reason: '', events: [], comments: []
-                });
+                if (idx.status >= 0) { const rs = String(row[idx.status] || '').trim().toLowerCase(); status = rsm[rs] || ''; }
+                newClients.push({ name, board_type: boardType, direction: '', amount: 0, expected_month: '', contact, stage: 0, notes: JSON.stringify({ inn, comment, status }), drop_reason: '', events: [], comments: [] });
             }
-            
-            if (newClients.length > 0) {
-                const { error } = await supabaseClient.from('clients').insert(newClients);
-                if (error) throw error;
-            }
-            
+            if (newClients.length) { const { error } = await supabaseClient.from('clients').insert(newClients); if (error) throw error; }
             alert(`Импортировано в таблицу: ${newClients.length}`);
             await loadData();
         } catch (err) { alert('Ошибка: ' + err.message); }
@@ -2032,17 +901,202 @@ async function importTableFromExcel(event, boardType) {
     reader.readAsArrayBuffer(file);
 }
 
-// Запуск при загрузке страницы
-document.addEventListener('DOMContentLoaded', async () => {
-    // Добавляем datalist для направлений
-    const datalist = document.getElementById('directionOptions');
-    DIRECTIONS.forEach(dir => {
-        const option = document.createElement('option');
-        option.value = dir;
-        datalist.appendChild(option);
-    });
+/* ====================================================================
+   ОТДЕЛ СОПРОВОЖДЕНИЯ — логика воронки, отчётов, планов
+   ==================================================================== */
+function populateSupportMonths() {
+    const sel = document.getElementById('supportPlanMonth'); if (!sel) return;
+    const data = getSupportData();
+    const months = new Set();
+    data.funnel.forEach(f => { if (f.paidDate) months.add(f.paidDate.slice(0, 7)); });
+    const now = new Date();
+    months.add(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+    const cur = sel.value;
+    sel.innerHTML = Array.from(months).sort().map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+    if (cur && months.has(cur)) sel.value = cur;
+}
 
-    // Первичная загрузка данных
+function updateSupportSalesPlan() {
+    if (currentManager === 'ramil') return;
+    const plans = loadSupportPlans();
+    const planTarget = plans[currentManager] || 0;
+    const inp = document.getElementById('supportPlanEditInput');
+    if (inp) inp.value = planTarget;
+    document.getElementById('supportPlan').textContent = formatAmount(planTarget) + ' ₽';
+
+    const data = getSupportData();
+    const sel = document.getElementById('supportPlanMonth');
+    const tm = sel ? sel.value : '';
+    const paid = data.funnel.filter(f => f.paid && f.paidDate && f.paidDate.startsWith(tm));
+    const paidSum = paid.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
+    const expected = data.funnel.filter(f => !f.paid).reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
+    document.getElementById('supportActual').textContent = formatAmount(paidSum) + ' ₽';
+    document.getElementById('supportExpected').textContent = formatAmount(expected) + ' ₽';
+    const pct = planTarget > 0 ? Math.min(100, Math.round((paidSum / planTarget) * 100)) : 0;
+    document.getElementById('supportPercent').textContent = pct + '%';
+    const bar = document.getElementById('supportProgressBar');
+    bar.style.width = pct + '%';
+    bar.style.backgroundColor = pct >= 100 ? 'var(--n-green)' : 'var(--n-blue)';
+
+    const badge = document.getElementById('currentMonthBadge');
+    if (badge) badge.textContent = tm ? formatMonthLabel(tm) : 'Месяц';
+
+    renderSupportFunnelByMonth();
+    renderSupportFunnel();
+    renderSupportReports();
+}
+
+function renderSupportFunnelByMonth() {
+    const c = document.getElementById('supportFunnelByMonth'); if (!c) return;
+    const data = getSupportData();
+    const by = {};
+    data.funnel.forEach(f => {
+        const k = f.paidDate ? f.paidDate.slice(0, 7) : '';
+        if (!by[k]) by[k] = { expected: 0, paid: 0 };
+        if (f.paid) by[k].paid += parseFloat(f.amount) || 0; else by[k].expected += parseFloat(f.amount) || 0;
+    });
+    const keys = Object.keys(by).sort((a, b) => { if (!a) return 1; if (!b) return -1; return a.localeCompare(b); });
+    if (!keys.length) { c.innerHTML = '<p class="text-muted small mb-0">Нет данных.</p>'; return; }
+    c.innerHTML = keys.map(k => {
+        const d = by[k]; const label = k ? formatMonthLabel(k) : 'Без месяца';
+        let h = `<div class="stat-card p-3" style="min-width:220px; border-left: 3px solid var(--n-border);"><div class="text-muted small fw-bold mb-2">${label}</div>`;
+        if (d.expected > 0) h += `<div class="d-flex justify-content-between align-items-center mb-1"><span class="text-secondary small fw-semibold">Ожидается:</span><span class="fw-bold text-dark">${formatAmount(d.expected)} ₽</span></div>`;
+        if (d.paid > 0) h += `<div class="d-flex justify-content-between align-items-center mb-1"><span class="text-success small fw-semibold">Оплачено:</span><span class="fw-bold text-success">${formatAmountCompact(d.paid)} ₽</span></div>`;
+        h += '</div>'; return h;
+    }).join('');
+}
+
+function renderSupportFunnel() {
+    const t = document.getElementById('funnelBody'); if (!t) return;
+    const data = getSupportData();
+    t.innerHTML = '';
+    let totExp = 0, totAct = 0;
+    if (!data.funnel.length) {
+        t.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Нет клиентов. Нажмите "＋ Новый клиент".</td></tr>';
+    } else {
+        data.funnel.forEach(f => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="text-center"><input type="checkbox" ${f.paid ? 'checked' : ''} onchange="toggleFunnelPaid('${f.id}', this.checked)"></td>
+                <td><input type="text" value="${escapeHtml(f.client || '')}" onchange="updateFunnel('${f.id}', 'client', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><input type="text" value="${escapeHtml(f.status || '')}" onchange="updateFunnel('${f.id}', 'status', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><input type="number" value="${f.amount || 0}" onchange="updateFunnel('${f.id}', 'amount', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td class="text-center">${f.paid ? '✅' : '—'}</td>
+                <td><input type="date" value="${f.paidDate || ''}" onchange="updateFunnel('${f.id}', 'paidDate', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><input type="text" value="${escapeHtml(f.service || '')}" onchange="updateFunnel('${f.id}', 'service', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><button class="delete-btn" onclick="deleteFunnel('${f.id}')"><i class="bi bi-trash"></i></button></td>`;
+            t.appendChild(tr);
+            totExp += parseFloat(f.amount) || 0;
+            if (f.paid) totAct += parseFloat(f.amount) || 0;
+        });
+    }
+    document.getElementById('totalExpected').textContent = formatAmount(totExp) + ' ₽';
+    document.getElementById('totalActual').textContent = 'Оплачено: ' + formatAmount(totAct) + ' ₽';
+}
+
+function renderSupportReports() {
+    const t = document.getElementById('reportBody'); if (!t) return;
+    const data = getSupportData();
+    t.innerHTML = '';
+    if (!data.reports.length) {
+        t.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Нет отчётов. Нажмите "＋ Добавить отчет за день".</td></tr>';
+    } else {
+        data.reports.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(r => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="date" value="${r.date || ''}" onchange="updateReport('${r.id}', 'date', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><input type="number" value="${r.calls || 0}" onchange="updateReport('${r.id}', 'calls', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><input type="number" value="${r.kp || 0}" onchange="updateReport('${r.id}', 'kp', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><input type="number" value="${r.meetings || 0}" onchange="updateReport('${r.id}', 'meetings', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><input type="number" value="${r.invoices || 0}" onchange="updateReport('${r.id}', 'invoices', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><input type="number" value="${r.invoicesAmount || 0}" onchange="updateReport('${r.id}', 'invoicesAmount', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><input type="text" value="${escapeHtml(r.broadcast || '')}" onchange="updateReport('${r.id}', 'broadcast', this.value)" style="width:100%;border:none;background:transparent;"></td>
+                <td><button class="delete-btn" onclick="deleteReport('${r.id}')"><i class="bi bi-trash"></i></button></td>`;
+            t.appendChild(tr);
+        });
+    }
+}
+
+function addFunnelRow() {
+    const data = getSupportData();
+    data.funnel.push({ id: generateId(), client: 'Новый клиент', status: '', amount: 0, paid: false, paidDate: '', service: '' });
+    saveSupportStore(); updateSupportSalesPlan();
+}
+function updateFunnel(id, field, value) {
+    const data = getSupportData();
+    const f = data.funnel.find(x => x.id === id); if (!f) return;
+    if (field === 'amount' || field === 'invoicesAmount') value = parseFloat(value) || 0;
+    f[field] = value;
+    saveSupportStore(); updateSupportSalesPlan();
+}
+function toggleFunnelPaid(id, checked) {
+    const data = getSupportData();
+    const f = data.funnel.find(x => x.id === id); if (!f) return;
+    f.paid = checked;
+    if (checked && !f.paidDate) f.paidDate = new Date().toISOString().slice(0, 10);
+    saveSupportStore(); populateSupportMonths(); updateSupportSalesPlan();
+}
+function deleteFunnel(id) {
+    if (!confirm('Удалить запись?')) return;
+    const data = getSupportData();
+    data.funnel = data.funnel.filter(x => x.id !== id);
+    saveSupportStore(); updateSupportSalesPlan();
+}
+function addReportRow() {
+    const data = getSupportData();
+    data.reports.push({ id: generateId(), date: new Date().toISOString().slice(0, 10), calls: 0, kp: 0, meetings: 0, invoices: 0, invoicesAmount: 0, broadcast: '' });
+    saveSupportStore(); renderSupportReports();
+}
+function updateReport(id, field, value) {
+    const data = getSupportData();
+    const r = data.reports.find(x => x.id === id); if (!r) return;
+    if (['calls','kp','meetings','invoices','invoicesAmount'].includes(field)) value = parseFloat(value) || 0;
+    r[field] = value;
+    saveSupportStore();
+}
+function deleteReport(id) {
+    if (!confirm('Удалить отчёт?')) return;
+    const data = getSupportData();
+    data.reports = data.reports.filter(x => x.id !== id);
+    saveSupportStore(); renderSupportReports();
+}
+async function importSupportData(event) {
+    const file = event.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+            if (rows.length < 2) throw new Error('Файл пустой.');
+            const header = rows[0].map(h => String(h).trim().toLowerCase());
+            const idx = { client: header.findIndex(h => h.includes('клиент') || h.includes('назв')), status: header.findIndex(h => h.includes('статус') || h.includes('задач')), amount: header.findIndex(h => h.includes('сумм')), paid: header.findIndex(h => h.includes('оплач')), date: header.findIndex(h => h.includes('дата')), service: header.findIndex(h => h.includes('услуг') || h.includes('товар')) };
+            const data = getSupportData();
+            let added = 0;
+            for (let i = 1; i < rows.length; i++) {
+                const row = rows[i]; if (!row || !row[idx.client]) continue;
+                const paidRaw = idx.paid >= 0 ? String(row[idx.paid] || '').toLowerCase() : '';
+                data.funnel.push({
+                    id: generateId(),
+                    client: String(row[idx.client] || '').trim(),
+                    status: idx.status >= 0 ? String(row[idx.status] || '').trim() : '',
+                    amount: idx.amount >= 0 ? parseFloat(String(row[idx.amount] || '').replace(/[^\d.,-]/g, '').replace(',', '.')) || 0 : 0,
+                    paid: paidRaw === 'да' || paidRaw === 'yes' || paidRaw === '1' || paidRaw === 'true',
+                    paidDate: idx.date >= 0 ? String(row[idx.date] || '').trim() : '',
+                    service: idx.service >= 0 ? String(row[idx.service] || '').trim() : ''
+                });
+                added++;
+            }
+            saveSupportStore(); populateSupportMonths(); updateSupportSalesPlan();
+            alert(`Импортировано: ${added}`);
+        } catch (err) { alert('Ошибка: ' + err.message); }
+    };
+    reader.readAsArrayBuffer(file);
+    event.target.value = '';
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const dl = document.getElementById('directionOptions');
+    if (dl) DIRECTIONS.forEach(d => { const o = document.createElement('option'); o.value = d; dl.appendChild(o); });
     await loadStatuses();
     renderWelcomeStatuses();
 });
