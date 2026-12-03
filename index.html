@@ -1033,8 +1033,7 @@ function renderSupportFunnel() {
                 <td><input type="text" value="${escapeHtml(f.status || '')}" onchange="updateFunnel('${f.id}', 'status', this.value)" style="width:100%;border:none;background:transparent;"></td>
                 <td><input type="number" value="${f.amount || 0}" onchange="updateFunnel('${f.id}', 'amount', this.value)" style="width:100%;border:none;background:transparent;"></td>
                 <td class="text-center">${f.paid ? '✅' : '—'}</td>
-                <td><input type="date" value="${f.paidDate || ''}" onchange="updateFunnel('${f.id}', 'paidDate', this.value)" style="width:100%;border:none;background:transparent;"></td>
-                <td><input type="text" value="${escapeHtml(f.service || '')}" onchange="updateFunnel('${f.id}', 'service', this.value)" style="width:100%;border:none;background:transparent;"></td>
+<td><input type="date" value="${typeof parseExcelDate === 'function' ? parseExcelDate(f.paidDate) : (f.paidDate || '')}" onchange="updateFunnel('${f.id}', 'paidDate', this.value)" style="width:100%;border:none;background:transparent;"></td>                <td><input type="text" value="${escapeHtml(f.service || '')}" onchange="updateFunnel('${f.id}', 'service', this.value)" style="width:100%;border:none;background:transparent;"></td>
                 <td><button class="delete-btn" onclick="deleteFunnel('${f.id}')"><i class="bi bi-trash"></i></button></td>`;
             t.appendChild(tr);
             totExp += parseFloat(f.amount) || 0;
@@ -1055,8 +1054,7 @@ function renderSupportReports() {
         data.reports.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(r => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><input type="date" value="${r.date || ''}" onchange="updateReport('${r.id}', 'date', this.value)" style="width:100%;border:none;background:transparent;"></td>
-                <td><input type="number" value="${r.calls || 0}" onchange="updateReport('${r.id}', 'calls', this.value)" style="width:100%;border:none;background:transparent;"></td>
+<td><input type="date" value="${typeof parseExcelDate === 'function' ? parseExcelDate(r.date) : (r.date || '')}" onchange="updateReport('${r.id}', 'date', this.value)" style="width:100%;border:none;background:transparent;"></td>                <td><input type="number" value="${r.calls || 0}" onchange="updateReport('${r.id}', 'calls', this.value)" style="width:100%;border:none;background:transparent;"></td>
                 <td><input type="number" value="${r.kp || 0}" onchange="updateReport('${r.id}', 'kp', this.value)" style="width:100%;border:none;background:transparent;"></td>
                 <td><input type="number" value="${r.meetings || 0}" onchange="updateReport('${r.id}', 'meetings', this.value)" style="width:100%;border:none;background:transparent;"></td>
                 <td><input type="number" value="${r.invoices || 0}" onchange="updateReport('${r.id}', 'invoices', this.value)" style="width:100%;border:none;background:transparent;"></td>
